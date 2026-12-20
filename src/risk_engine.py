@@ -219,6 +219,15 @@ class PortfolioRiskEngine:
         fc = float(np.mean(np.abs(np.diff(pv)) / np.maximum(pv[:-1], 1e-6)))
         induced_turnover_pct = 6.0 * fc * 100.0
 
+        # Empirical kurtosis of standardized returns & MSCI USE4 Fig. C2 MRAD floor
+        z_centered = z_arr - np.mean(z_arr)
+        z_var = float(np.mean(z_centered ** 2))
+        kurtosis = float(np.mean(z_centered ** 4) / (z_var ** 2)) if z_var > 1e-12 else 3.0
+        mrad_floor = float(np.interp(kurtosis, [3.0, 4.0, 5.0, 6.0, 7.0, 10.0], [0.170, 0.194, 0.209, 0.218, 0.225, 0.236]))
+
+        # Align rolling bias series to full dates array (pad leading warmup with first rolling value)
+        rb_full = ([rolling_bias[0]] * (win - 1) + rolling_bias) if rolling_bias else [bias_stat] * T
+
         # Downsample series to ~40 points for lightweight dashboard charting
         step = max(1, len(dates) // 40)
         return {
@@ -227,6 +236,8 @@ class PortfolioRiskEngine:
             "ci_95_high": round(ci_high, 3),
             "is_unbiased": bool(ci_low <= bias_stat <= ci_high),
             "mrad": round(mrad, 3),
+            "kurtosis": round(kurtosis, 2),
+            "mrad_floor": round(mrad_floor, 3),
             "forecast_change_pct": round(fc * 100.0, 2),
             "induced_turnover_pct": round(induced_turnover_pct, 2),
             "predicted_beta": round(self.compute_predicted_beta(), 3),
@@ -236,6 +247,7 @@ class PortfolioRiskEngine:
                 "dates": dates[::step],
                 "predicted_vol_pct": [round(x, 2) for x in pred_vols_ann[::step]],
                 "realized_vol_pct": [round(x, 2) for x in realized_vols_ann[::step]],
+                "rolling_bias": [round(x, 3) for x in rb_full[::step]],
             },
         }
 
@@ -284,6 +296,160 @@ class PortfolioRiskEngine:
             "max_drawdown_pct": round(max_drawdown_pct, 2),
             "sortino_ratio": round(sortino, 4),
             "observations": int(len(daily_port_ret)),
+        }
+
+    def compute_active_risk(self, benchmark_weights: Optional[List[float]] = None) -> Dict[str, float]:
+        """Compute Ex-Ante Tracking Error, Active Share, Active Beta, and Information Ratio (Qontigo / MSCI USE4)."""
+        w = self._normalized_weights()
+        n = len(self.positions)
+        if benchmark_weights is not None and len(benchmark_weights) == n:
+            wb = np.asarray(benchmark_weights, dtype=float)
+            wb = wb / np.sum(wb) if np.sum(wb) > 0 else np.ones(n) / n
+        else:
+            # Default 60/40 Strategic Benchmark (60% Equity, 40% Fixed Income & Credit)
+            eq_idx = [i for i, p in enumerate(self.positions) if p.asset_class == "Equity"]
+            fi_idx = [i for i, p in enumerate(self.positions) if p.asset_class in ("Fixed Income", "Credit")]
+            wb = np.zeros(n, dtype=float)
+            if eq_idx and fi_idx:
+                for i in eq_idx:
+                    wb[i] = 0.60 / len(eq_idx)
+                for i in fi_idx:
+                    wb[i] = 0.40 / len(fi_idx)
+            else:
+                wb = np.ones(n, dtype=float) / n
+
+        cov = self.covariance_matrix()
+        rets = np.array([p.expected_return / 100.0 for p in self.positions], dtype=float)
+        wa = w - wb
+        te_var = float(max(0.0, wa @ cov @ wa))
+        te_ann = float(np.sqrt(te_var))
+        b_var = float(max(1e-12, wb @ cov @ wb))
+        b_vol = float(np.sqrt(b_var))
+        active_share = float(0.5 * np.sum(np.abs(wa)))
+        active_beta = float((wa @ cov @ wb) / b_var)
+        active_ret = float(wa @ rets)
+        info_ratio = active_ret / te_ann if te_ann > 1e-6 else 0.0
+
+        return {
+            "tracking_error_pct": round(te_ann * 100.0, 3),
+            "active_share_pct": round(active_share * 100.0, 2),
+            "active_beta": round(active_beta, 3),
+            "active_return_pct": round(active_ret * 100.0, 3),
+            "information_ratio": round(info_ratio, 3),
+            "benchmark_vol_pct": round(b_vol * 100.0, 3),
+        }
+
+    def compute_pca_decomposition(self, top_k: int = 3) -> Dict:
+        """Statistical PCA eigenfactor decomposition & Axioma V4 Herfindahl Effective N."""
+        w = self._normalized_weights()
+        cov = self.covariance_matrix()
+        evals, evecs = np.linalg.eigh(cov)
+        order = np.argsort(evals)[::-1]
+        evals = np.maximum(evals[order], 1e-12)
+        evecs = evecs[:, order]
+
+        total_eig = float(np.sum(evals))
+        var_exp = (evals / total_eig) * 100.0
+        cum_var = np.cumsum(var_exp)
+
+        # Portfolio variance attributed to each principal component
+        port_var = float(max(1e-12, w @ cov @ w))
+        proj = evecs.T @ w
+        pc_port_var = evals * (proj ** 2)
+        pc_shares = pc_port_var / port_var
+
+        k = min(top_k, len(evals))
+        sys_share = float(np.sum(pc_shares[:k]) * 100.0)
+        spec_share = float(max(0.0, 100.0 - sys_share))
+
+        # Axioma V4 §5.6 Herfindahl Effective N & Meucci Effective Number of Bets (ENB)
+        herfindahl_n = float(1.0 / np.sum(w ** 2))
+        pos_shares = pc_shares[pc_shares > 1e-12]
+        enb = float(np.exp(-np.sum(pos_shares * np.log(pos_shares))))
+
+        return {
+            "eigenvalues": [round(float(x), 6) for x in evals],
+            "variance_explained_pct": [round(float(x), 2) for x in var_exp],
+            "cumulative_variance_pct": [round(float(x), 2) for x in cum_var],
+            "systematic_risk_share_pct": round(sys_share, 2),
+            "specific_risk_share_pct": round(spec_share, 2),
+            "herfindahl_effective_n": round(herfindahl_n, 2),
+            "effective_bets_enb": round(enb, 2),
+        }
+
+    @staticmethod
+    def _project_simplex(v: np.ndarray) -> np.ndarray:
+        """Euclidean projection onto the probability simplex {w >= 0, sum(w) = 1}."""
+        n = len(v)
+        u = np.sort(v)[::-1]
+        cssv = np.cumsum(u) - 1.0
+        ind = np.arange(1, n + 1)
+        cond = u - cssv / ind > 0
+        rho = ind[cond][-1]
+        theta = cssv[cond][-1] / float(rho)
+        return np.maximum(v - theta, 0.0)
+
+    def optimize_portfolio(self, objective: str = "min_variance") -> Dict:
+        """Long-only constrained institutional portfolio optimizer (Min-Var, Max-Sharpe, Risk Parity)."""
+        w0 = self._normalized_weights()
+        cov = self.covariance_matrix()
+        rets = np.array([p.expected_return / 100.0 for p in self.positions], dtype=float)
+        n = len(self.positions)
+
+        cur_vol = float(np.sqrt(max(1e-12, w0 @ cov @ w0)))
+        cur_ret = float(w0 @ rets)
+        cur_sharpe = (cur_ret - self.risk_free_rate) / cur_vol if cur_vol > 1e-9 else 0.0
+
+        w = np.ones(n, dtype=float) / n
+        if objective == "min_variance":
+            L = float(np.max(np.linalg.eigvalsh(cov))) * 2.0 + 1e-8
+            step = 1.0 / L
+            for _ in range(1500):
+                grad = 2.0 * (cov @ w)
+                w = self._project_simplex(w - step * grad)
+        elif objective == "max_sharpe":
+            excess = rets - self.risk_free_rate
+            best_w, best_sr = w.copy(), -1e9
+            for _ in range(1500):
+                vol = float(np.sqrt(max(1e-12, w @ cov @ w)))
+                ex_ret = float(w @ excess)
+                sr = ex_ret / vol
+                if sr > best_sr:
+                    best_sr, best_w = sr, w.copy()
+                grad = (excess * vol - ex_ret * (cov @ w) / vol) / (vol ** 2)
+                w = self._project_simplex(w + 0.02 * grad)
+            w = best_w
+        elif objective == "risk_parity":
+            # Spinu / Cyclical multiplicative risk-budgeting update
+            for _ in range(800):
+                cw = cov @ w
+                port_var = float(w @ cw)
+                rc = w * cw
+                target = port_var / n
+                ratio = np.sqrt(np.clip(target / np.maximum(rc, 1e-12), 0.25, 4.0))
+                w = w * (0.5 + 0.5 * ratio)
+                w = np.maximum(w, 1e-6)
+                w = w / np.sum(w)
+        else:
+            raise ValueError(f"Unsupported optimization objective: {objective}")
+
+        opt_vol = float(np.sqrt(max(1e-12, w @ cov @ w)))
+        opt_ret = float(w @ rets)
+        opt_sharpe = (opt_ret - self.risk_free_rate) / opt_vol if opt_vol > 1e-9 else 0.0
+
+        # Shepard (2009) / MSCI USE4 §4.2 analytical optimization bias ratio 1 / (1 - K/T)
+        t_obs = len(self.historical_returns) if (self.historical_returns is not None and not self.historical_returns.empty) else 252
+        shepard_ratio = float(1.0 / max(0.5, 1.0 - (n / max(n + 10, t_obs))))
+
+        return {
+            "objective": objective,
+            "weights": {p.ticker: round(float(w[i] * 100.0), 2) for i, p in enumerate(self.positions)},
+            "current_vol_pct": round(cur_vol * 100.0, 3),
+            "optimized_vol_pct": round(opt_vol * 100.0, 3),
+            "vol_change_pct": round((opt_vol - cur_vol) * 100.0, 3),
+            "current_sharpe": round(cur_sharpe, 3),
+            "optimized_sharpe": round(opt_sharpe, 3),
+            "shepard_bias_ratio": round(shepard_ratio, 3),
         }
 
     def analyze(
@@ -402,6 +568,8 @@ class PortfolioRiskEngine:
             "stress_scenarios": stress_results,
             "compliance": compliance,
             "validation": validation,
+            "active_risk": self.compute_active_risk(),
+            "pca": self.compute_pca_decomposition(),
         }
 
     def run_historical_stress(self) -> Dict[str, Dict]:

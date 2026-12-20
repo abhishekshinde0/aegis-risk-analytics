@@ -1,5 +1,5 @@
 """
-AegisRisk — FastAPI Risk Analytics Microservice (v3.0)
+AegisRisk — FastAPI Risk Analytics Microservice (v3.1)
 ======================================================
 Exposes portfolio VaR/CVaR, Euler decomposition, stress testing, and live
 Yahoo Finance calibration with Dual-Horizon EWMA, Newey-West, ERA & VRA.
@@ -22,7 +22,7 @@ from src.risk_engine import PortfolioRiskEngine, Position, RiskPolicyLimits
 
 app = FastAPI(
     title="AegisRisk Enterprise Portfolio Risk API",
-    version="3.0.0",
+    version="3.1.0",
     description="Multi-asset VaR/CVaR, Cholesky Monte Carlo, Axioma V4 & MSCI USE4 Calibration, and Model Validation API.",
 )
 
@@ -81,7 +81,7 @@ class CustomShockRequest(BaseModel):
 
 @app.get("/health")
 def health_check() -> dict:
-    return {"status": "ok", "service": "aegis-risk-engine", "version": "3.0.0"}
+    return {"status": "ok", "service": "aegis-risk-engine", "version": "3.1.0"}
 
 
 @app.post("/api/v1/risk/analyze")
@@ -149,5 +149,22 @@ def custom_stress_test(req: CustomShockRequest) -> dict:
             credit_spread_bps=req.credit_spread_bps,
             commodity_shock_pct=req.commodity_shock_pct,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class OptimizeRequest(BaseModel):
+    nav_millions: float = Field(100.0, gt=0)
+    objective: Literal["min_variance", "max_sharpe", "risk_parity"] = "min_variance"
+    positions: List[PositionSchema]
+
+
+@app.post("/api/v1/risk/optimize")
+def optimize_portfolio_weights(req: OptimizeRequest) -> dict:
+    """Run constrained long-only Min-Variance, Max-Sharpe, or Risk Parity optimization."""
+    try:
+        positions = [Position(**p.model_dump()) for p in req.positions]
+        engine = PortfolioRiskEngine(positions=positions, nav_millions=req.nav_millions)
+        return engine.optimize_portfolio(objective=req.objective)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
