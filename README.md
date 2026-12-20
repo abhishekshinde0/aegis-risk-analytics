@@ -6,6 +6,9 @@
 ![Frontend](https://img.shields.io/badge/Dashboard-GitHub%20Pages%20Ready-2563eb?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)
 
+**[Launch Live Interactive Dashboard →](https://abhishekshinde0.github.io/aegis-risk-analytics/)**
+
+
 **AegisRisk** is a multi-asset institutional portfolio risk analytics prototype combining a **live Yahoo Finance calibration pipeline (`yfinance`)**, a **vectorized Python quantitative risk engine**, a **FastAPI REST microservice**, and a **zero-build interactive executive dashboard** (deployable directly on GitHub Pages).
 
 Designed around production institutional standards drawn from **Basel III / FRTB**, **Axioma Robust Risk Model V4**, **Qontigo Risk Model Evaluation**, and **MSCI Barra USE4** methodologies.
