@@ -121,7 +121,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-base font-bold tracking-tight text-slate-900">AegisRisk</h1>
-              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200">v3.0 Institutional</span>
+              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200">v3.1 Institutional</span>
               <span id="data-source-badge" class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">Stylized Priors</span>
             </div>
             <p class="text-xs text-slate-500">Multi-Asset Portfolio Risk, Stress Testing &amp; Governance Engine</p>
@@ -158,6 +158,16 @@
               <option value="1">1-Day</option>
               <option value="10" selected>10-Day (Basel)</option>
               <option value="21">21-Day (1M)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5" title="Axioma V4 §9.2 Numeraire Currency Transform">
+            <span class="text-xs font-medium text-slate-500">CCY</span>
+            <select id="currency-select" class="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none cursor-pointer">
+              <option value="USD" selected>USD ($)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
             </select>
           </div>
 
@@ -309,6 +319,57 @@
             <canvas id="attribution-chart"></canvas>
           </div>
           <div id="concentration-callout" class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 border border-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- Active Risk & Portfolio Optimizer Panel (Qontigo / MSCI USE4 / Axioma V4) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Active Risk vs. 60/40 Benchmark</h2>
+              <p class="text-xs text-slate-500">Ex-ante Tracking Error, Active Share &amp; Concentration (Qontigo / Axioma)</p>
+            </div>
+            <span id="active-ccy-pill" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Numeraire: USD</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+              <div class="text-[10px] font-medium text-slate-500">Tracking Error</div>
+              <div id="ar-te" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.00%</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+              <div class="text-[10px] font-medium text-slate-500">Active Share</div>
+              <div id="ar-share" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.0%</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+              <div class="text-[10px] font-medium text-slate-500">Info. Ratio</div>
+              <div id="ar-ir" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.00</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+              <div class="text-[10px] font-medium text-slate-500">Effective N (1/HI)</div>
+              <div id="ar-effn" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.00</div>
+            </div>
+          </div>
+          <div id="ar-summary-note" class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600"></div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">1-Click Institutional Portfolio Optimizer</h2>
+              <p class="text-xs text-slate-500">Long-only constrained allocation (w ≥ 0, ∑w = 1) with Shepard (2009) ERA bias check</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="opt-minvar-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Min-Variance</button>
+              <button id="opt-sharpe-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Max Sharpe</button>
+              <button id="opt-erc-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Risk Parity</button>
+              <button id="opt-revert-btn" type="button" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">Revert</button>
+            </div>
+          </div>
+          <div id="opt-result-bar" class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
+            <span>Select an optimization objective above to preview volatility/Sharpe impact or apply institutional weights directly.</span>
+          </div>
+          <div id="shepard-bias-note" class="text-[11px] text-slate-500"></div>
         </div>
       </div>
 
@@ -496,6 +557,24 @@
           </div>
         </div>
       </div>
+
+      <!-- PCA Statistical Eigenfactor Scree & Factor vs. Specific Risk (Axioma V4 §5.6 & §7.1) -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">PCA Eigenfactor Scree &amp; Systematic vs. Specific Risk</h2>
+            <p class="text-xs text-slate-500">Symmetric eigendecomposition (Q = U D Uᵀ) quantifying independent macro drivers vs. idiosyncratic variance</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span id="pca-sys-badge" class="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-blue-800 tabular-nums">Top-3 Systematic: 0.0%</span>
+            <span id="pca-spec-badge" class="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-slate-700 tabular-nums">Residual Specific: 0.0%</span>
+            <span id="pca-enb-badge" class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-emerald-800 tabular-nums">Effective Bets (ENB): 0.00</span>
+          </div>
+        </div>
+        <div class="relative h-64">
+          <canvas id="pca-scree-chart"></canvas>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 4: MODEL VALIDATION (AXIOMA / BARRA) ==================== -->
@@ -542,7 +621,7 @@
             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Accuracy</span>
           </div>
           <div id="val-mrad" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0.19</div>
-          <div class="mt-1 text-xs text-slate-500">Theoretical floor: 0.17–0.19 (Qontigo)</div>
+          <div id="val-mrad-floor" class="mt-1 text-xs text-slate-500 tabular-nums">Kurtosis k=3.0 · Floor: 0.170 (USE4 C2)</div>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
@@ -564,23 +643,35 @@
         </div>
       </div>
 
-      <!-- Out-of-Sample Predicted vs. Realized Volatility Chart -->
-      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm font-semibold text-slate-900">Out-of-Sample Predicted vs. Realized Volatility Backtest</h3>
-            <p class="text-xs text-slate-500">Comparing ex-ante model forecast against trailing 21-day realized portfolio volatility across calm and stressed regimes</p>
+      <!-- Out-of-Sample Volatility Backtest & Rolling Bias Band Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Predicted vs. Realized Volatility Backtest</h3>
+              <p class="text-xs text-slate-500">Ex-ante model forecast vs. trailing 21-day realized volatility</p>
+            </div>
+            <span id="val-regime-pill" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">Simulated Regime Backtest (252d)</span>
           </div>
-          <span id="val-regime-pill" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">Simulated Regime Backtest (252d)</span>
+          <div class="relative h-64">
+            <canvas id="validation-chart"></canvas>
+          </div>
         </div>
-        <div class="relative h-72">
-          <canvas id="validation-chart"></canvas>
+
+        <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+          <div class="mb-3">
+            <h3 class="text-sm font-semibold text-slate-900">Rolling Bias Statistic Band (MSCI USE4)</h3>
+            <p class="text-xs text-slate-500">Rolling bias vs. ideal 1.00 and P5/P95 reference bands [0.66, 1.34]</p>
+          </div>
+          <div class="relative h-64">
+            <canvas id="bias-band-chart"></canvas>
+          </div>
         </div>
-        <div id="val-insight" class="mt-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700"></div>
       </div>
+      <div id="val-insight" class="rounded-xl bg-white border border-slate-200 px-4 py-3 text-xs text-slate-700 shadow-2xs"></div>
     </section>
 
-    <!-- ==================== TAB 5: GOVERNANCE & MEMO ====================
+    <!-- ==================== TAB 5: GOVERNANCE & MEMO ==================== -->
     <section id="tab-governance" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Policy Limits Configurator -->
@@ -641,16 +732,17 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: ARCHITECTURE & METHODOLOGY ==================== -->
+    <!-- ==================== TAB 6: ARCHITECTURE & METHODOLOGY ==================== -->
     <section id="tab-methodology" class="tab-panel hidden space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-          <h2 class="text-sm font-bold text-slate-900">Quantitative Risk Methodology (v3.0 Institutional)</h2>
+          <h2 class="text-sm font-bold text-slate-900">Quantitative Risk Methodology (v3.1 Institutional)</h2>
           <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
             <p><strong class="text-slate-900">1. Robust Data &amp; Dual-Horizon EWMA + Newey-West (Axioma V4 / MSCI USE4):</strong> Daily returns are winsorized at <em>4.5 MADs</em> (high breakdown point) before estimating separate volatility (63d/180d) and correlation (252d/504d) half-lives with Bartlett-kernel Newey-West lag corrections for serial correlation.</p>
             <p><strong class="text-slate-900">2. Eigenfactor Risk Adjustment (ERA) &amp; Volatility Regime Adjustment (VRA):</strong> Monte Carlo ERA corrects systematic under-prediction of low-volatility eigenfactors in diversified/optimized portfolios, while VRA scales volatilities via a cross-sectional standardized bias multiplier <em>λ</em> without distorting correlations.</p>
             <p><strong class="text-slate-900">3. Parametric, Historical &amp; Correlated Monte Carlo VaR/CVaR:</strong> Combines analytical VaR/CVaR (Basel III FRTB), Cholesky-decomposed Monte Carlo simulation (<em>Σ = L L<sup>T</sup></em>), and Euler Component VaR decomposition (<em>∑ CVaR<sub>i</sub> = VaR<sub>p</sub></em>).</p>
-            <p><strong class="text-slate-900">4. Risk Model Evaluation Suite (Qontigo / MSCI):</strong> Backtests out-of-sample accuracy using the <em>Bias Statistic</em> (95% CI <em>1 ± √(2/T)</em>), rolling <em>MRAD</em> (benchmark floor 0.17–0.19), covariance-implied <em>Predicted Beta</em> (<em>w<sup>T</sup>Qm / m<sup>T</sup>Qm</em>), and <em>Forecast Variability (FC)</em> with implied active turnover (<em>≈ 6 × FC</em>).</p>
+            <p><strong class="text-slate-900">4. Risk Model Evaluation Suite (Qontigo / MSCI USE4):</strong> Backtests out-of-sample accuracy via the <em>Bias Statistic</em> (95% CI <em>1 ± √(2/T)</em>), Rolling Bias Band [0.66, 1.34], empirical kurtosis-adjusted <em>MRAD</em> floor (USE4 Fig. C2), covariance-implied <em>Predicted Beta</em>, and <em>Forecast Variability (FC)</em> with implied turnover (<em>≈ 6 × FC</em>).</p>
+            <p><strong class="text-slate-900">5. Active Risk, Portfolio Optimization, PCA &amp; Numeraire FX (Axioma V4 / Shepard 2009):</strong> Decomposes Ex-Ante Tracking Error, Active Share, Information Ratio, PCA eigenfactor variance (<em>Q = UDU<sup>T</sup></em>), Herfindahl Effective N (<em>1/∑w<sub>i</sub><sup>2</sup></em>), constrained Min-Var/Max-Sharpe/Risk-Parity optimization, and Axioma §9.2 numeraire currency variance transforms.</p>
           </div>
         </div>
 
@@ -791,7 +883,17 @@
       useVra: true,
       liveValidation: null,
       liveVraMultiplier: null,
+      currency: 'USD',
+      preOptWeights: null,
+      lastOptPreview: null,
       metrics: null
+    };
+
+    const CURRENCY_CONFIG = {
+      USD: { symbol: '$', rate: 1.0, fxVol: 0.0, fxCorr: 0.0 },
+      INR: { symbol: '₹', rate: 84.5, fxVol: 0.055, fxCorr: -0.25 },
+      EUR: { symbol: '€', rate: 0.92, fxVol: 0.075, fxCorr: -0.15 },
+      GBP: { symbol: '£', rate: 0.79, fxVol: 0.082, fxCorr: -0.18 }
     };
 
     // Chart instances
@@ -800,6 +902,8 @@
     let stressChart = null;
     let scatterChart = null;
     let validationChart = null;
+    let biasBandChart = null;
+    let pcaScreeChart = null;
 
     // =========================================================================
     // 3. QUANTITATIVE RISK ENGINE (Client-Side)
@@ -872,6 +976,135 @@
       return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     }
 
+
+    // Symmetric Jacobi Eigendecomposition for PCA Scree & Effective Bets
+    function jacobiEigen(matrix) {
+      const n = matrix.length;
+      const A = matrix.map(row => row.slice());
+      const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+      for (let iter = 0; iter < 80; iter++) {
+        let p = 0, q = 1, maxOff = 0;
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const aij = Math.abs(A[i][j]);
+            if (aij > maxOff) { maxOff = aij; p = i; q = j; }
+          }
+        }
+        if (maxOff < 1e-10) break;
+        const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+        const tau = (aqq - app) / (2 * apq);
+        const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+        const c = 1 / Math.sqrt(1 + t * t);
+        const sn = t * c;
+        A[p][p] = app - t * apq;
+        A[q][q] = aqq + t * apq;
+        A[p][q] = 0; A[q][p] = 0;
+        for (let k = 0; k < n; k++) {
+          if (k !== p && k !== q) {
+            const akp = A[k][p], akq = A[k][q];
+            A[k][p] = c * akp - sn * akq; A[p][k] = A[k][p];
+            A[k][q] = sn * akp + c * akq; A[q][k] = A[k][q];
+          }
+          const vkp = V[k][p], vkq = V[k][q];
+          V[k][p] = c * vkp - sn * vkq;
+          V[k][q] = sn * vkp + c * vkq;
+        }
+      }
+      return Array.from({ length: n }, (_, i) => ({
+        val: Math.max(1e-12, A[i][i]),
+        vec: V.map(row => row[i])
+      })).sort((a, b) => b.val - a.val);
+    }
+
+    function projectSimplex(v) {
+      const n = v.length;
+      const u = v.slice().sort((a, b) => b - a);
+      let cssv = 0, theta = 0;
+      for (let i = 0; i < n; i++) {
+        cssv += u[i];
+        const t = (cssv - 1) / (i + 1);
+        if (u[i] - t > 0) theta = t;
+      }
+      return v.map(x => Math.max(0, x - theta));
+    }
+
+    function runPortfolioOptimizer(objective) {
+      const m = state.metrics;
+      if (!m || !m.covMatrix) return null;
+      const cov = m.covMatrix;
+      const pos = state.positions;
+      const n = pos.length;
+      const rets = pos.map(p => (Number(p.ret) || 0) / 100);
+      let w = new Array(n).fill(1 / n);
+
+      function matVec(M, v) {
+        return M.map(row => row.reduce((acc, val, j) => acc + val * v[j], 0));
+      }
+      function dot(a, b) {
+        return a.reduce((acc, val, i) => acc + val * b[i], 0);
+      }
+
+      if (objective === 'min_variance') {
+        const maxDiag = Math.max(...cov.map((r, i) => r[i]), 1e-4);
+        const step = 0.25 / (maxDiag * n);
+        for (let iter = 0; iter < 1200; iter++) {
+          const cw = matVec(cov, w);
+          w = projectSimplex(w.map((wi, i) => wi - step * 2 * cw[i]));
+        }
+      } else if (objective === 'max_sharpe') {
+        const excess = rets.map(r => r - RISK_FREE_RATE);
+        let bestW = w.slice(), bestSr = -1e9;
+        for (let iter = 0; iter < 1200; iter++) {
+          const cw = matVec(cov, w);
+          const vol = Math.sqrt(Math.max(1e-12, dot(w, cw)));
+          const ex = dot(w, excess);
+          const sr = ex / vol;
+          if (sr > bestSr) { bestSr = sr; bestW = w.slice(); }
+          const grad = excess.map((ei, i) => (ei * vol - ex * cw[i] / vol) / (vol * vol));
+          w = projectSimplex(w.map((wi, i) => wi + 0.015 * grad[i]));
+        }
+        w = bestW;
+      } else if (objective === 'risk_parity') {
+        for (let iter = 0; iter < 600; iter++) {
+          const cw = matVec(cov, w);
+          const pv = Math.max(1e-12, dot(w, cw));
+          const target = pv / n;
+          w = w.map((wi, i) => {
+            const rc = Math.max(1e-12, wi * cw[i]);
+            const ratio = Math.sqrt(Math.max(0.25, Math.min(4.0, target / rc)));
+            return Math.max(1e-5, wi * (0.5 + 0.5 * ratio));
+          });
+          const sW = w.reduce((a, b) => a + b, 0);
+          w = w.map(x => x / sW);
+        }
+      }
+
+      const optVol = Math.sqrt(Math.max(1e-12, dot(w, matVec(cov, w)))) * 100;
+      const optRet = dot(w, rets) * 100;
+      const optSharpe = optVol > 1e-6 ? (optRet / 100 - RISK_FREE_RATE) / (optVol / 100) : 0;
+      return {
+        objective,
+        weightsPct: w.map(x => Number((x * 100).toFixed(2))),
+        optVol,
+        optRet,
+        optSharpe
+      };
+    }
+
+    function interpMradFloor(kurt) {
+      const xs = [3, 4, 5, 6, 7, 10];
+      const ys = [0.170, 0.194, 0.209, 0.218, 0.225, 0.236];
+      if (kurt <= xs[0]) return ys[0];
+      if (kurt >= xs[xs.length - 1]) return ys[ys.length - 1];
+      for (let i = 0; i < xs.length - 1; i++) {
+        if (kurt >= xs[i] && kurt <= xs[i + 1]) {
+          const frac = (kurt - xs[i]) / (xs[i + 1] - xs[i]);
+          return ys[i] + frac * (ys[i + 1] - ys[i]);
+        }
+      }
+      return 0.170;
+    }
+
     function computePortfolioRisk() {
       const pos = state.positions;
       const n = pos.length;
@@ -891,9 +1124,20 @@
       const horizonVolFactor = state.horizonMode === 'short' ? 1.02 : 0.98;
       const effectiveVolMult = activeVra * eraVolFactor * horizonVolFactor;
 
+      // Axioma V4 §9.2 Numeraire Currency Transform: Var(r_k) = Var(r_j) + Var(c_jk) + 2 Cov(r_j, c_jk)
+      const ccyCfg = CURRENCY_CONFIG[state.currency] || CURRENCY_CONFIG.USD;
+      const adjVols = vols.map((v, i) => {
+        const isInrAsset = (pos[i].ticker || '').toUpperCase().includes('NIFTY') || (pos[i].ticker || '').toUpperCase().endsWith('.NS');
+        const isForeign = (state.currency === 'INR' && !isInrAsset) || (state.currency !== 'INR' && state.currency !== 'USD') || (state.currency === 'USD' && isInrAsset);
+        const fxV = isForeign ? (ccyCfg.fxVol > 0 ? ccyCfg.fxVol : 0.055) : 0.0;
+        const fxRho = isForeign ? (ccyCfg.fxVol > 0 ? ccyCfg.fxCorr : -0.20) : 0.0;
+        const baseV = v * effectiveVolMult;
+        return Math.sqrt(Math.max(1e-8, baseV * baseV + fxV * fxV + 2 * fxRho * baseV * fxV));
+      });
+
       // Annual covariance matrix
       const cov = Array.from({ length: n }, (_, i) =>
-        Array.from({ length: n }, (_, j) => R[i][j] * (vols[i] * effectiveVolMult) * (vols[j] * effectiveVolMult))
+        Array.from({ length: n }, (_, j) => R[i][j] * adjVols[i] * adjVols[j])
       );
 
       // Sigma * w
@@ -1030,9 +1274,69 @@
       }
       const predictedBeta = mQm > 1e-10 ? (wQm / mQm) : portBeta;
 
+      // Active Risk vs. 60/40 Strategic Benchmark (Qontigo / MSCI USE4)
+      const eqIdx = [], fiIdx = [];
+      pos.forEach((p, i) => {
+        if (p.assetClass === 'Equity') eqIdx.push(i);
+        else if (p.assetClass === 'Fixed Income' || p.assetClass === 'Credit') fiIdx.push(i);
+      });
+      const wb = new Array(n).fill(0);
+      if (eqIdx.length && fiIdx.length) {
+        eqIdx.forEach(i => { wb[i] = 0.60 / eqIdx.length; });
+        fiIdx.forEach(i => { wb[i] = 0.40 / fiIdx.length; });
+      } else {
+        for (let i = 0; i < n; i++) wb[i] = 1 / n;
+      }
+      const wa = w.map((wi, i) => wi - wb[i]);
+      let teVar = 0, bVar = 0, waCovWb = 0, activeRet = 0, activeShare = 0;
+      for (let i = 0; i < n; i++) {
+        activeRet += wa[i] * rets[i];
+        activeShare += 0.5 * Math.abs(wa[i]);
+        for (let j = 0; j < n; j++) {
+          teVar += wa[i] * cov[i][j] * wa[j];
+          bVar += wb[i] * cov[i][j] * wb[j];
+          waCovWb += wa[i] * cov[i][j] * wb[j];
+        }
+      }
+      const trackingErrorPct = Math.sqrt(Math.max(0, teVar)) * 100;
+      const activeBeta = bVar > 1e-12 ? waCovWb / bVar : 0;
+      const infoRatio = trackingErrorPct > 1e-4 ? (activeRet * 100) / trackingErrorPct : 0;
+
+      // PCA Eigenfactor Decomposition & Herfindahl Effective N (Axioma V4 §5.6 & §7.1)
+      const eigPairs = jacobiEigen(cov);
+      const totalEig = eigPairs.reduce((sum, e) => sum + e.val, 0);
+      const varExpPct = eigPairs.map(e => (e.val / totalEig) * 100);
+      const cumVarPct = [];
+      varExpPct.reduce((acc, v, idx) => { cumVarPct[idx] = acc + v; return cumVarPct[idx]; }, 0);
+      const pcPortShares = eigPairs.map(e => {
+        const proj = e.vec.reduce((sum, vj, j) => sum + vj * w[j], 0);
+        return (e.val * proj * proj) / Math.max(1e-12, portVarAnn);
+      });
+      const sysSharePct = pcPortShares.slice(0, Math.min(3, n)).reduce((a, b) => a + b, 0) * 100;
+      const specSharePct = Math.max(0, 100 - sysSharePct);
+      const herfindahlN = 1.0 / Math.max(1e-9, w.reduce((acc, wi) => acc + wi * wi, 0));
+      const enb = Math.exp(-pcPortShares.reduce((acc, p) => (p > 1e-12 ? acc + p * Math.log(p) : acc), 0));
+
       const validation = computeValidationBacktest(portVolAnn, activeVra);
 
       return {
+        covMatrix: cov,
+        activeRisk: {
+          trackingErrorPct,
+          activeSharePct: activeShare * 100,
+          activeBeta,
+          activeRetPct: activeRet * 100,
+          infoRatio,
+          benchmarkVolPct: Math.sqrt(Math.max(0, bVar)) * 100
+        },
+        pca: {
+          varExpPct,
+          cumVarPct,
+          sysSharePct,
+          specSharePct,
+          herfindahlN,
+          enb
+        },
         rawWeightSum,
         portVolAnn: portVolAnn * 100,
         portRetAnn: portRetAnn * 100,
@@ -1077,8 +1381,10 @@
     }
 
     function fmtUsd(val) {
-      const sign = val < 0 ? '-' : '';
-      return `${sign}$${Math.abs(val).toFixed(2)}M`;
+      const cfg = CURRENCY_CONFIG[state.currency] || CURRENCY_CONFIG.USD;
+      const converted = val * cfg.rate;
+      const sign = converted < 0 ? '-' : '';
+      return `${sign}${cfg.symbol}${Math.abs(converted).toFixed(2)}M`;
     }
 
     function computeValidationBacktest(basePortVolAnn, activeVra) {
@@ -1162,17 +1468,35 @@
       const ciLow = Math.max(0, 1.0 - halfWidth);
       const ciHigh = 1.0 + halfWidth;
 
-      // Rolling 42d MRAD
+      // Empirical Kurtosis & MSCI USE4 Fig. C2 Kurtosis-Adjusted MRAD Floor
+      const m4 = stdRets.reduce((acc, v) => acc + Math.pow(v - meanZ, 4), 0) / Math.max(1, nObs);
+      const m2 = stdRets.reduce((acc, v) => acc + Math.pow(v - meanZ, 2), 0) / Math.max(1, nObs);
+      const kurtosis = m2 > 1e-10 ? m4 / (m2 * m2) : 3.0;
+      const mradFloor = interpMradFloor(kurtosis);
+
+      // Rolling 42d Bias & MRAD
       const win = 42;
+      const rollingBiasFull = [];
       const absDevs = [];
       for (let i = win; i <= nObs; i++) {
         const sl = stdRets.slice(i - win, i);
-        const m = sl.reduce((s, v) => s + v, 0) / win;
-        const v = sl.reduce((s, x) => s + (x - m) ** 2, 0) / (win - 1);
-        absDevs.push(Math.abs(Math.sqrt(Math.max(1e-8, v)) - 1.0));
+        const m = sl.reduce((acc, v) => acc + v, 0) / win;
+        const v = sl.reduce((acc, x) => acc + (x - m) ** 2, 0) / (win - 1);
+        const rb = Math.sqrt(Math.max(1e-8, v));
+        rollingBiasFull.push(rb);
+        absDevs.push(Math.abs(rb - 1.0));
       }
-      const mrad = absDevs.length ? absDevs.reduce((s, v) => s + v, 0) / absDevs.length : Math.abs(biasStat - 1.0);
-      const fcPct = fcChanges.length ? (fcChanges.reduce((s, v) => s + v, 0) / fcChanges.length) * 100 : 0;
+      const paddedBias = rollingBiasFull.length
+        ? Array(win - 1).fill(rollingBiasFull[0]).concat(rollingBiasFull)
+        : Array(nObs).fill(biasStat);
+      const rollingBiasSeries = [];
+      for (let idx = 0; idx < nObs; idx++) {
+        if (idx % 3 === 0 || idx === nObs - 1) {
+          rollingBiasSeries.push(Number(paddedBias[idx].toFixed(3)));
+        }
+      }
+      const mrad = absDevs.length ? absDevs.reduce((acc, v) => acc + v, 0) / absDevs.length : Math.abs(biasStat - 1.0);
+      const fcPct = fcChanges.length ? (fcChanges.reduce((acc, v) => acc + v, 0) / fcChanges.length) * 100 : 0;
 
       return {
         bias_statistic: Number(biasStat.toFixed(3)),
@@ -1180,6 +1504,8 @@
         ci_95_high: Number(ciHigh.toFixed(3)),
         is_unbiased: biasStat >= ciLow && biasStat <= ciHigh,
         mrad: Number(mrad.toFixed(3)),
+        kurtosis: Number(kurtosis.toFixed(2)),
+        mrad_floor: Number(mradFloor.toFixed(3)),
         forecast_change_pct: Number(fcPct.toFixed(2)),
         induced_turnover_pct: Number((6.0 * fcPct).toFixed(1)),
         vraMultiplier: activeVra,
@@ -1187,7 +1513,8 @@
         series: {
           dates,
           predicted_vol_pct: predVolSeries,
-          realized_vol_pct: realVolSeries
+          realized_vol_pct: realVolSeries,
+          rolling_bias: rollingBiasSeries
         }
       };
     }
@@ -1210,6 +1537,9 @@
       }
 
       document.getElementById('val-mrad').textContent = v.mrad.toFixed(3);
+      const kurtVal = typeof v.kurtosis === 'number' ? v.kurtosis : 3.4;
+      const floorVal = typeof v.mrad_floor === 'number' ? v.mrad_floor : interpMradFloor(kurtVal);
+      document.getElementById('val-mrad-floor').textContent = `Kurtosis k=${kurtVal.toFixed(1)} · Floor: ${floorVal.toFixed(3)} (USE4 C2)`;
       document.getElementById('val-fc').textContent = `${v.forecast_change_pct.toFixed(2)}%`;
       document.getElementById('val-turnover').textContent = `Induced Turnover ≈ ${v.induced_turnover_pct.toFixed(1)}% (6×FC)`;
       document.getElementById('val-pred-beta').textContent = m.predictedBeta.toFixed(2);
@@ -1275,6 +1605,67 @@
           }
         }
       });
+
+      // Rolling Bias Band Chart (MSCI USE4 Fig. 5.1: 0.66 / 1.00 / 1.34 bands)
+      const rbSeries = (v.series && Array.isArray(v.series.rolling_bias) && v.series.rolling_bias.length)
+        ? v.series.rolling_bias
+        : v.series.dates.map(() => v.bias_statistic);
+      const bCtx = document.getElementById('bias-band-chart').getContext('2d');
+      if (biasBandChart) biasBandChart.destroy();
+      biasBandChart = new Chart(bCtx, {
+        type: 'line',
+        data: {
+          labels: v.series.dates,
+          datasets: [
+            {
+              label: 'Rolling Bias Statistic',
+              data: rbSeries,
+              borderColor: '#2563eb',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.25,
+              fill: false
+            },
+            {
+              label: 'Ideal (1.00)',
+              data: v.series.dates.map(() => 1.00),
+              borderColor: '#059669',
+              borderWidth: 1.2,
+              borderDash: [4, 4],
+              pointRadius: 0
+            },
+            {
+              label: 'P95 Band (1.34)',
+              data: v.series.dates.map(() => 1.34),
+              borderColor: '#e11d48',
+              borderWidth: 1,
+              borderDash: [3, 3],
+              pointRadius: 0
+            },
+            {
+              label: 'P5 Band (0.66)',
+              data: v.series.dates.map(() => 0.66),
+              borderColor: '#d97706',
+              borderWidth: 1,
+              borderDash: [3, 3],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: { callbacks: { label: item => `${item.dataset.label}: ${Number(item.raw).toFixed(3)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, font: { size: 10 }, color: '#64748b' } },
+            y: { min: 0.4, max: 1.6, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, color: '#64748b' } }
+          }
+        }
+      });
     }
 
     function renderAll() {
@@ -1293,6 +1684,7 @@
       }
 
       renderKPIs(m);
+      renderActiveRiskAndOptimizer(m);
       renderMCChart(m);
       renderAttributionChart(m);
       renderHoldingsTable(m);
@@ -1300,6 +1692,50 @@
       renderCorrelationView(m);
       renderValidationView(m);
       renderGovernanceView(m);
+    }
+
+
+    function renderActiveRiskAndOptimizer(m) {
+      const ar = m.activeRisk;
+      const pca = m.pca;
+      document.getElementById('active-ccy-pill').textContent = `Numeraire: ${state.currency}`;
+      document.getElementById('ar-te').textContent = `${ar.trackingErrorPct.toFixed(2)}%`;
+      document.getElementById('ar-share').textContent = `${ar.activeSharePct.toFixed(1)}%`;
+      document.getElementById('ar-ir').textContent = ar.infoRatio.toFixed(2);
+      document.getElementById('ar-effn').textContent = pca.herfindahlN.toFixed(2);
+      document.getElementById('ar-summary-note').innerHTML =
+        `Benchmark Vol: <strong class="text-slate-900 tabular-nums">${ar.benchmarkVolPct.toFixed(2)}%</strong> · Active Beta: <strong class="text-slate-900 tabular-nums">${ar.activeBeta >= 0 ? '+' : ''}${ar.activeBeta.toFixed(2)}</strong> · Active E[R]: <strong class="text-slate-900 tabular-nums">${ar.activeRetPct >= 0 ? '+' : ''}${ar.activeRetPct.toFixed(2)}%</strong>`;
+
+      // Shepard (2009) analytical optimization bias: sigma_true / sigma_pred = 1 / (1 - K/T)
+      const kAssets = state.positions.length;
+      const shepardRatio = 1.0 / Math.max(0.5, 1.0 - (kAssets / 252));
+      const underPct = ((1 - 1 / shepardRatio) * 100).toFixed(1);
+      const shepEl = document.getElementById('shepard-bias-note');
+      if (state.useEra) {
+        shepEl.innerHTML = `<span class="text-emerald-700 font-medium">ERA Active:</span> Mitigates Shepard (2009) analytical optimization bias (unadjusted risk under-prediction ≈ ${underPct}% for K=${kAssets}, T=252).`;
+      } else {
+        shepEl.innerHTML = `<span class="text-rose-700 font-semibold">Shepard (2009) Bias Warning:</span> With ERA disabled, optimized weights can under-predict true out-of-sample volatility by ~${underPct}% (ratio ${shepardRatio.toFixed(2)}x). Enable ERA in Model Validation.`;
+      }
+
+      const revertBtn = document.getElementById('opt-revert-btn');
+      if (state.preOptWeights) revertBtn.classList.remove('hidden');
+      else revertBtn.classList.add('hidden');
+    }
+
+    function applyOptimizerObjective(objective, label) {
+      const res = runPortfolioOptimizer(objective);
+      if (!res) return;
+      const m = state.metrics;
+      if (!state.preOptWeights) {
+        state.preOptWeights = state.positions.map(p => Number(p.weight));
+      }
+      state.positions.forEach((p, i) => { p.weight = res.weightsPct[i]; });
+      state.lastOptPreview = { label, prevVol: m.portVolAnn, newVol: res.optVol, prevSharpe: m.sharpe, newSharpe: res.optSharpe };
+      renderAll();
+      const deltaVol = res.optVol - m.portVolAnn;
+      document.getElementById('opt-result-bar').innerHTML =
+        `<span><strong class="text-slate-900">${label} Applied:</strong> Ann. Vol <strong class="tabular-nums">${m.portVolAnn.toFixed(2)}% → ${res.optVol.toFixed(2)}%</strong> (<span class="${deltaVol <= 0 ? 'text-emerald-700' : 'text-amber-700'} font-semibold">${deltaVol >= 0 ? '+' : ''}${deltaVol.toFixed(2)}%</span>) · Sharpe <strong class="tabular-nums">${m.sharpe.toFixed(2)} → ${res.optSharpe.toFixed(2)}</strong></span>`;
+      showToast(`Applied ${label} institutional weights.`);
     }
 
     function renderKPIs(m) {
@@ -1719,6 +2155,53 @@
           }
         }
       });
+
+      // PCA Eigenfactor Scree Chart
+      const pca = m.pca;
+      document.getElementById('pca-sys-badge').textContent = `Top-3 Systematic: ${pca.sysSharePct.toFixed(1)}%`;
+      document.getElementById('pca-spec-badge').textContent = `Residual Specific: ${pca.specSharePct.toFixed(1)}%`;
+      document.getElementById('pca-enb-badge').textContent = `Effective Bets (ENB): ${pca.enb.toFixed(2)}`;
+
+      const pCtx = document.getElementById('pca-scree-chart').getContext('2d');
+      if (pcaScreeChart) pcaScreeChart.destroy();
+      const pcLabels = pca.varExpPct.map((_, i) => `PC${i + 1}`);
+      pcaScreeChart = new Chart(pCtx, {
+        data: {
+          labels: pcLabels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Variance Explained (%)',
+              data: pca.varExpPct.map(v => Number(v.toFixed(2))),
+              backgroundColor: pca.varExpPct.map((_, i) => i < 3 ? '#1e3a8a' : '#cbd5e1'),
+              borderRadius: 4,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: 'Cumulative Variance (%)',
+              data: pca.cumVarPct.map(v => Number(v.toFixed(2))),
+              borderColor: '#e11d48',
+              borderWidth: 2,
+              pointRadius: 3,
+              tension: 0.25,
+              yAxisID: 'y'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: item => `${item.dataset.label}: ${Number(item.raw).toFixed(1)}%` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#64748b' } },
+            y: { min: 0, max: 105, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, color: '#64748b', callback: v => `${v}%` } }
+          }
+        }
+      });
     }
 
     function renderGovernanceView(m) {
@@ -2083,6 +2566,29 @@
       state.liveValidation = null;
       renderAll();
       showToast(`Volatility Regime Adjustment (VRA) ${state.useVra ? 'enabled' : 'disabled'}.`);
+    });
+
+    // Numeraire Currency Selector (Axioma V4 §9.2)
+    document.getElementById('currency-select').addEventListener('change', e => {
+      state.currency = e.target.value;
+      renderAll();
+      showToast(`Switched reporting numeraire to ${state.currency} (FX variance adjusted).`);
+    });
+
+    // 1-Click Institutional Portfolio Optimizer Buttons
+    document.getElementById('opt-minvar-btn').addEventListener('click', () => applyOptimizerObjective('min_variance', 'Min-Variance'));
+    document.getElementById('opt-sharpe-btn').addEventListener('click', () => applyOptimizerObjective('max_sharpe', 'Max Sharpe'));
+    document.getElementById('opt-erc-btn').addEventListener('click', () => applyOptimizerObjective('risk_parity', 'Risk Parity (ERC)'));
+    document.getElementById('opt-revert-btn').addEventListener('click', () => {
+      if (!state.preOptWeights) return;
+      state.positions.forEach((p, i) => {
+        if (state.preOptWeights[i] !== undefined) p.weight = state.preOptWeights[i];
+      });
+      state.preOptWeights = null;
+      document.getElementById('opt-result-bar').innerHTML =
+        '<span>Reverted to prior portfolio weights. Select an optimization objective above to compare institutional allocations.</span>';
+      renderAll();
+      showToast('Reverted to pre-optimization portfolio weights.');
     });
 
     // Initialize
