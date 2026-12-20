@@ -108,3 +108,37 @@ def test_minimum_positions_validation():
             positions=[Position("SPY", "US Equity", "Equity", 100.0, 16.0, 9.0)],
             nav_millions=100.0,
         )
+
+
+def test_active_risk_tracking_error_and_active_share():
+    engine = PortfolioRiskEngine.from_csv(str(SAMPLE_CSV), nav_millions=100.0)
+    active = engine.compute_active_risk()
+    assert active["tracking_error_pct"] >= 0.0
+    assert 0.0 <= active["active_share_pct"] <= 100.0
+    assert active["benchmark_vol_pct"] > 0.0
+    # Zero tracking error when benchmark weights equal portfolio weights
+    w_exact = [p.weight for p in engine.positions]
+    zero_active = engine.compute_active_risk(benchmark_weights=w_exact)
+    assert zero_active["tracking_error_pct"] == pytest.approx(0.0, abs=1e-6)
+    assert zero_active["active_share_pct"] == pytest.approx(0.0, abs=1e-6)
+
+
+def test_portfolio_optimizer_constraints_and_vol_reduction():
+    engine = PortfolioRiskEngine.from_csv(str(SAMPLE_CSV), nav_millions=100.0)
+    for obj in ("min_variance", "max_sharpe", "risk_parity"):
+        res = engine.optimize_portfolio(objective=obj)
+        weights = list(res["weights"].values())
+        assert sum(weights) == pytest.approx(100.0, abs=0.15)
+        assert all(w >= 0.0 for w in weights)
+        assert res["shepard_bias_ratio"] >= 1.0
+    min_var = engine.optimize_portfolio(objective="min_variance")
+    assert min_var["optimized_vol_pct"] <= min_var["current_vol_pct"] + 1e-3
+
+
+def test_pca_decomposition_and_herfindahl_effective_n():
+    engine = PortfolioRiskEngine.from_csv(str(SAMPLE_CSV), nav_millions=100.0)
+    pca = engine.compute_pca_decomposition(top_k=3)
+    assert sum(pca["variance_explained_pct"]) == pytest.approx(100.0, abs=0.2)
+    assert pca["systematic_risk_share_pct"] + pca["specific_risk_share_pct"] == pytest.approx(100.0, abs=0.05)
+    assert 1.0 <= pca["herfindahl_effective_n"] <= len(engine.positions)
+    assert 1.0 <= pca["effective_bets_enb"] <= len(engine.positions)
