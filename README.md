@@ -1,4 +1,4 @@
-# AegisRisk — Enterprise Portfolio Risk Analytics Platform (v3.0)
+# AegisRisk — Enterprise  Risk Analytics Platform 
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-0f172a?style=flat-square)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-059669?style=flat-square)
@@ -29,7 +29,7 @@ Designed around production institutional standards drawn from **Basel III / FRTB
 ## Repository Structure
 
 ```text
-aegis-portfolio-risk-analytics/
+aegis-risk-analytics/
 ├── index.html                  # Self-contained interactive dashboard (GitHub Pages ready)
 ├── src/
 │   ├── market_data.py          # Live yfinance pipeline: MAD, Dual-EWMA, Newey-West, ERA, VRA
@@ -62,7 +62,7 @@ uvicorn src.api:app --reload --port 8000
 
 ### 3. Run Unit Tests
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
 ---
