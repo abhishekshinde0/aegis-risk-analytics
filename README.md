@@ -67,11 +67,5 @@ pytest -v
 
 ---
 
-## Suggested CV Bullet Points
-
-- **Built AegisRisk, an institutional multi-asset portfolio risk analytics prototype (Python/FastAPI + interactive GitHub Pages workbench)** ingesting live Yahoo Finance feeds (`yfinance`) with MAD outlier winsorization, Dual-Horizon EWMA + Newey-West covariance, MSCI USE4-style Eigenfactor Risk Adjustment (ERA), and Volatility Regime Adjustment (VRA).
-- **Implemented out-of-sample risk-model validation and governance workflows** featuring Bias Statistic testing with 95% confidence bands, Rolling MRAD, Forecast Variability / Induced Turnover (`6×FC`), Euler Component VaR attribution, 5 macro stress regimes, and automated Risk Committee briefs backed by a verified `pytest` suite.
-
----
 
 *Disclaimer: Built for analytical demonstration and educational purposes; does not constitute investment advice.*
