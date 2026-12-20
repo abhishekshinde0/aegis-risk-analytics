@@ -1,4 +1,4 @@
-# AegisRisk — Enterprise  Risk Analytics Platform 
+# AegisRisk — Enterprise Risk Analytics Platform (v3.1)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-0f172a?style=flat-square)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-059669?style=flat-square)
@@ -8,8 +8,7 @@
 
 **[Launch Live Interactive Dashboard →](https://abhishekshinde0.github.io/aegis-risk-analytics/)**
 
-
-**AegisRisk** is a multi-asset institutional portfolio risk analytics prototype combining a **live Yahoo Finance calibration pipeline (`yfinance`)**, a **vectorized Python quantitative risk engine**, a **FastAPI REST microservice**, and a **zero-build interactive executive dashboard** (deployable directly on GitHub Pages).
+**AegisRisk** is a multi-asset institutional portfolio risk analytics prototype combining a **live Yahoo Finance calibration pipeline (`yfinance`)**, a **vectorized Python quantitative risk engine**, a **FastAPI REST microservice**, and a **zero-build interactive executive dashboard** (deployed directly on GitHub Pages).
 
 Designed around production institutional standards drawn from **Basel III / FRTB**, **Axioma Robust Risk Model V4**, **Qontigo Risk Model Evaluation**, and **MSCI Barra USE4** methodologies.
 
@@ -22,10 +21,17 @@ Designed around production institutional standards drawn from **Basel III / FRTB
   - **Dual-Horizon EWMA + Newey-West**: Separate volatility vs. correlation half-lives (`Short-Horizon: 63d/252d` vs. `Long-Horizon: 180d/504d`) with Bartlett-kernel autocorrelation adjustment.
   - **Eigenfactor Risk Adjustment (ERA)**: Monte Carlo eigenfactor de-biasing to eliminate under-prediction of risk in optimized portfolios (MSCI Barra USE4).
   - **Volatility Regime Adjustment (VRA)**: Cross-sectional standardized-return multiplier (`λ_VRA`) that adapts risk forecasts rapidly during volatility regime shifts without distorting correlations.
-- **Triple-Method VaR & Expected Shortfall (CVaR)**: Historical Simulation, Parametric Variance-Covariance, and Cholesky-Correlated Monte Carlo (`2,500–10,000` paths) across 1-day, 10-day (Basel), and 21-day horizons, plus Max Drawdown and Sortino Ratio.
-- **Model Validation & Backtesting Suite**: Evaluates out-of-sample **Bias Statistic** (`std(r_t / σ_t)`) against its 95% confidence interval `[1 − √(2/T), 1 + √(2/T)]`, **Rolling MRAD**, **Model-Predicted Beta** (`wᵀQm / mᵀQm`), **Forecast Variability (`FC`)**, and **Induced Active Turnover (`≈ 6 × FC`)**.
-- **Euler Component Risk Attribution & Stress Testing**: Exact Marginal/Component VaR decomposition (summing strictly to 100%) plus 5 historical crisis scenarios (*2008 GFC, 2020 COVID-19, 2022 Rate-Hike Shock, EM/FX Contagion, Stagflation*) and an interactive custom macro shock builder.
-- **Automated Governance & Risk Committee Brief**: Live policy-limit monitoring (`PASS / WARNING / BREACH`) with a one-click executive risk memo generator and JSON/CSV import-export.
+- **Triple-Method VaR, Active Risk & Portfolio Optimization (`src/risk_engine.py`)**:
+  - Historical Simulation, Parametric Variance-Covariance, and Cholesky-Correlated Monte Carlo (`2,500–10,000` paths) across 1-day, 10-day (Basel), and 21-day horizons, plus Max Drawdown and Sortino Ratio.
+  - **Active Risk vs. Benchmark**: Ex-Ante Tracking Error (`√[(w − w_b)ᵀ Σ (w − w_b)]`), Active Share, Active Beta, and Information Ratio against a 60/40 Strategic Benchmark (Qontigo / MSCI USE4).
+  - **1-Click Portfolio Optimizer**: Long-only constrained **Minimum-Variance**, **Max Sharpe**, and **Risk Parity (Equal Risk Contribution)** optimizers with Shepard (2009) analytical optimization-bias diagnostics.
+  - **Numeraire Currency Transform**: Switches reporting numeraire (`USD $ / INR ₹ / EUR € / GBP £`) with Axioma V4 §9.2 FX variance and FX-equity correlation adjustment.
+- **PCA Eigenfactor Decomposition & Concentration Diagnostics**:
+  - Full covariance eigendecomposition displaying variance explained per Principal Component, Systematic (Top-3 PCs) vs. Specific Risk split, **Herfindahl Effective N (`1 / Σwᵢ²`)**, and **Effective Number of Independent Bets (ENB)**.
+- **Model Validation & Backtesting Suite**:
+  - Out-of-sample **Bias Statistic** (`std(r_t / σ_t)`) with 95% CI `[1 − √(2/T), 1 + √(2/T)]`, **Rolling Bias Band Chart (`0.66 / 1.00 / 1.34`)**, **Kurtosis-Adjusted MRAD Benchmark Floor** (MSCI USE4 Fig. C2), **Model-Predicted Beta** (`wᵀQm / mᵀQm`), **Forecast Variability (`FC`)**, and **Induced Active Turnover (`≈ 6 × FC`)**.
+- **Euler Component Risk Attribution, Stress Testing & Governance**:
+  - Exact Marginal/Component VaR decomposition (summing strictly to 100%), 5 historical crisis scenarios (*2008 GFC, 2020 COVID-19, 2022 Rate-Hike Shock, EM/FX Contagion, Stagflation*), an interactive custom macro shock builder, live policy-limit monitoring (`PASS / WARNING / BREACH`), and a one-click Risk Committee executive brief generator.
 
 ---
 
@@ -36,12 +42,12 @@ aegis-risk-analytics/
 ├── index.html                  # Self-contained interactive dashboard (GitHub Pages ready)
 ├── src/
 │   ├── market_data.py          # Live yfinance pipeline: MAD, Dual-EWMA, Newey-West, ERA, VRA
-│   ├── risk_engine.py          # Vectorized VaR/CVaR, Euler attribution & Bias/MRAD validation
-│   └── api.py                  # FastAPI microservice (/api/v1/risk/live, /analyze, /stress-test)
+│   ├── risk_engine.py          # Vectorized VaR/CVaR, Active Risk, Optimizer, PCA & Validation
+│   └── api.py                  # FastAPI microservice (/api/v1/risk/live, /analyze, /optimize, /stress-test)
 ├── data/
 │   └── sample_portfolio.csv    # Illustrative 9-asset global + India institutional mandate
 ├── tests/
-│   └── test_risk_engine.py     # Unit test suite (Euler additivity, MAD, ERA, VRA, Bias/MRAD)
+│   └── test_risk_engine.py     # 11-test unit suite (Euler, MAD, ERA, VRA, Bias/MRAD, Active Risk, Optimizer, PCA)
 ├── requirements.txt
 └── README.md
 ```
@@ -60,7 +66,7 @@ Open `index.html` in your browser and click **Load Snapshot** to run the interac
 ### 2. Run the FastAPI Risk Microservice
 ```bash
 uvicorn src.api:app --reload --port 8000
-# Open Swagger UI at http://localhost:8000/docs and test POST /api/v1/risk/live
+# Open Swagger UI at http://localhost:8000/docs and test POST /api/v1/risk/live or /api/v1/risk/optimize
 ```
 
 ### 3. Run Unit Tests
@@ -69,6 +75,5 @@ python -m pytest -v
 ```
 
 ---
-
 
 *Disclaimer: Built for analytical demonstration and educational purposes; does not constitute investment advice.*
