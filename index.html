@@ -2474,6 +2474,11 @@
         }
         if (parsed.length >= 2) {
           state.positions = parsed;
+          // Correlations and validation belong to the previous portfolio, so drop them.
+          state.customCorrMatrix = null;
+          state.liveValidation = null;
+          state.liveVraMultiplier = null;
+          setDataSourceBadge('Your CSV (assumed correlations)', false);
           renderAll();
           showToast(`Imported ${parsed.length} positions from CSV.`);
         } else {
@@ -2494,59 +2499,63 @@
         : 'rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200';
     }
 
-    // Live Empirical JSON Snapshot Upload (exported by python -m src.market_data)
-    document.getElementById('json-upload').addEventListener('change', e => {
+    // Snapshot from python -m src.market_data. Returns false if it cannot be used.
+    function applySnapshot(snap) {
+      if (!snap || !Array.isArray(snap.positions) || snap.positions.length < 2) return false;
+      const number = (v, fallback) => (v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+      state.positions = snap.positions.map((p, i) => ({
+        id: p.id || ('live_' + i),
+        ticker: String(p.ticker || ('AST' + i)).toUpperCase(),
+        name: String(p.name || p.ticker || ('Asset ' + i)),
+        assetClass: ASSET_CLASS_COLORS[p.assetClass] ? p.assetClass : 'Equity',
+        weight: number(p.weight, 5),
+        vol: number(p.vol, 15),
+        ret: number(p.ret, 8),
+        beta: number(p.beta, 1),
+        duration: number(p.duration, 0)
+      }));
+      if (Number(snap.nav_millions) > 0) {
+        state.nav = Number(snap.nav_millions);
+        document.getElementById('nav-input').value = state.nav;
+      }
+      const corr = snap.correlation_matrix;
+      state.customCorrMatrix = Array.isArray(corr) && corr.length === state.positions.length ? corr : null;
+      state.liveValidation = snap.validation || null;
+      state.liveVraMultiplier = typeof snap.vra_multiplier === 'number' ? snap.vra_multiplier : null;
+      if (snap.horizon_mode === 'short' || snap.horizon_mode === 'long') {
+        state.horizonMode = snap.horizon_mode;
+        document.getElementById('val-horizon-select').value = state.horizonMode;
+      }
+      if (typeof snap.era_enabled === 'boolean') {
+        state.useEra = snap.era_enabled;
+        document.getElementById('val-era-toggle').checked = state.useEra;
+      }
+      setDataSourceBadge('Market data' + (snap.as_of_date ? ' to ' + snap.as_of_date : ''), true);
+      renderAll();
+      return true;
+    }
+
+    document.getElementById('json-upload').addEventListener('change', async e => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const snap = JSON.parse(ev.target.result);
-          if (!Array.isArray(snap.positions) || snap.positions.length < 2) {
-            showToast('Snapshot JSON must include at least 2 positions.');
-            return;
-          }
-          state.positions = snap.positions.map((p, i) => ({
-            id: p.id || ('live_' + i),
-            ticker: String(p.ticker || ('AST' + i)).toUpperCase(),
-            name: String(p.name || p.ticker || ('Asset ' + i)),
-            assetClass: ASSET_CLASS_COLORS[p.assetClass] ? p.assetClass : 'Equity',
-            weight: Number(p.weight) || 5,
-            vol: Number(p.vol) || 15,
-            ret: Number(p.ret) || 8,
-            beta: Number(p.beta) || 1.0,
-            duration: Number(p.duration) || 0
-          }));
-          if (snap.nav_millions && Number(snap.nav_millions) > 0) {
-            state.nav = Number(snap.nav_millions);
-            document.getElementById('nav-input').value = state.nav;
-          }
-          if (Array.isArray(snap.correlation_matrix) && snap.correlation_matrix.length === state.positions.length) {
-            state.customCorrMatrix = snap.correlation_matrix;
-          } else {
-            state.customCorrMatrix = null;
-          }
-          state.liveValidation = snap.validation || null;
-          state.liveVraMultiplier = typeof snap.vra_multiplier === 'number' ? snap.vra_multiplier : null;
-          if (snap.horizon_mode === 'short' || snap.horizon_mode === 'long') {
-            state.horizonMode = snap.horizon_mode;
-            document.getElementById('val-horizon-select').value = state.horizonMode;
-          }
-          if (typeof snap.era_enabled === 'boolean') {
-            state.useEra = snap.era_enabled;
-            document.getElementById('val-era-toggle').checked = state.useEra;
-          }
-          const asOf = snap.as_of_date ? (' · ' + snap.as_of_date) : '';
-          setDataSourceBadge('Live Empirical' + asOf, true);
-          renderAll();
-          showToast('Loaded live empirical snapshot (' + state.positions.length + ' positions).');
-        } catch (err) {
-          showToast('Invalid snapshot JSON format.');
-        }
-      };
-      reader.readAsText(file);
+      try {
+        const ok = applySnapshot(JSON.parse(await file.text()));
+        showToast(ok ? `Loaded snapshot (${state.positions.length} positions).` : 'Snapshot JSON must include at least 2 positions.');
+      } catch (err) {
+        showToast('Invalid snapshot JSON format.');
+      }
       e.target.value = '';
     });
+
+    // The scheduled job refreshes this file. If it is missing, the illustrative portfolio stays.
+    async function loadLatestSnapshot() {
+      const before = state.positions;
+      try {
+        const reply = await fetch('data/live_snapshot.json', { cache: 'no-cache' });
+        const snap = reply.ok ? await reply.json() : null;
+        if (state.positions === before) applySnapshot(snap); // do not overwrite a file the visitor already loaded
+      } catch (err) { /* opened from disk or offline */ }
+    }
 
     // Model Validation & Calibration Controls
     document.getElementById('val-horizon-select').addEventListener('change', e => {
@@ -2595,6 +2604,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
       renderAll();
+      loadLatestSnapshot();
     });
   </script>
 </body>

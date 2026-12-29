@@ -1,0 +1,33 @@
+name: refresh page
+on:
+  schedule:
+    - cron: "29 23 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m src.market_data --lookback 2y --export data/live_snapshot.json || (sleep 120 && python -m src.market_data --lookback 2y --export data/live_snapshot.json)
+      - name: Save the result and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/live_snapshot.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh data"
+          git pull --rebase
+          git push
+          # A push made by this job does not rebuild the site by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -73,6 +73,9 @@ def fetch_historical_prices(tickers: List[str], lookback: str = "2y") -> pd.Data
 
     available = [t for t in tickers if t in prices.columns]
     prices = prices[available].dropna(how="any")
+    now = pd.Timestamp.now(tz="America/New_York")
+    if now.hour < 17 and len(prices) and prices.index[-1].date() == now.date():
+        prices = prices.iloc[:-1]  # the US session is still open, so today's bar is not a close
     if len(prices) < 60:
         raise RuntimeError(
             f"Insufficient overlapping trading days ({len(prices)}). Need >= 60 days."

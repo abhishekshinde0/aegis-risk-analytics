@@ -84,7 +84,7 @@ python -m pytest -v
 - **Ten-day historical VaR rests on little data.** Two years of prices gives about 500 overlapping windows, or roughly 50 independent ones, which is thin for a 99% estimate.
 - **The backtest checks a simpler model.** It tests an EWMA forecast of the portfolio's own volatility with the regime adjustment, not the full covariance with Newey-West, shrinkage and eigenfactor adjustment.
 - **Max Sharpe looks backwards.** With market data loaded, its expected returns are past average returns, which are poor forecasts.
-- **The dashboard opens on illustrative data.** Its first backtest is simulated. Load a snapshot to use market data. Without price history, the Python engine uses assumed correlations between asset classes.
+- **The online dashboard opens on the latest saved market snapshot**, with its date in the badge at the top. Opened from disk, after Reset, or with your own CSV, it uses illustrative figures or assumed correlations, and its backtest is simulated.
 - **Prices come from Yahoo Finance** and are not checked against a second source.
 
 ---
