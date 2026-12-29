@@ -1,7 +1,7 @@
 {
   "source": "Yahoo Finance (short horizon)",
   "as_of_date": "2026-12-28",
-  "generated_at": "2026-12-29T21:25:25.068846+00:00",
+  "generated_at": "2026-12-29T21:27:44.805837+00:00",
   "observations": 499,
   "horizon_mode": "short",
   "shrinkage_alpha": 0.15,
