@@ -76,4 +76,17 @@ python -m pytest -v
 
 ---
 
+## Limits
+
+- **Not a vendor model.** The methods are simplified versions of published Axioma, Qontigo and MSCI Barra techniques. Results have not been compared with those vendors' models. Risk is modelled on the assets themselves, not on a set of common factors.
+- **The crisis scenarios are approximate.** Each applies one fixed shock per asset class, set in `src/risk_engine.py`. They do not replay actual daily market moves.
+- **Fat tails are understated.** Parametric and Monte Carlo VaR both assume normal returns and share one covariance matrix, so agreement between them is not independent confirmation.
+- **Ten-day historical VaR rests on little data.** Two years of prices gives about 500 overlapping windows, or roughly 50 independent ones, which is thin for a 99% estimate.
+- **The backtest checks a simpler model.** It tests an EWMA forecast of the portfolio's own volatility with the regime adjustment, not the full covariance with Newey-West, shrinkage and eigenfactor adjustment.
+- **Max Sharpe looks backwards.** With market data loaded, its expected returns are past average returns, which are poor forecasts.
+- **The dashboard opens on illustrative data.** Its first backtest is simulated. Load a snapshot to use market data. Without price history, the Python engine uses assumed correlations between asset classes.
+- **Prices come from Yahoo Finance** and are not checked against a second source.
+
+---
+
 *Disclaimer: Built for analytical demonstration and educational purposes; does not constitute investment advice.*
