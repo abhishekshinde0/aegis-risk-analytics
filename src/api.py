@@ -1,8 +1,4 @@
-"""
-AegisRisk — FastAPI Risk Analytics Microservice (v3.1)
-======================================================
-Exposes portfolio VaR/CVaR, Euler decomposition, stress testing, and live
-Yahoo Finance calibration with Dual-Horizon EWMA, Newey-West, ERA & VRA.
+"""REST API for the portfolio risk engine.
 
 Run locally:
     uvicorn src.api:app --reload --port 8000
@@ -21,9 +17,9 @@ from src.risk_engine import PortfolioRiskEngine, Position, RiskPolicyLimits
 
 
 app = FastAPI(
-    title="AegisRisk Enterprise Portfolio Risk API",
+    title="Aegis Risk Analytics API",
     version="3.1.0",
-    description="Multi-asset VaR/CVaR, Cholesky Monte Carlo, Axioma V4 & MSCI USE4 Calibration, and Model Validation API.",
+    description="Portfolio value at risk, stress testing, optimisation and model validation.",
 )
 
 
@@ -102,7 +98,7 @@ def analyze_portfolio(req: AnalyzeRequest) -> dict:
 
 @app.post("/api/v1/risk/live")
 def analyze_live_market_portfolio(req: LiveAnalyzeRequest) -> dict:
-    """Pull live Yahoo Finance prices and run full Axioma V4 / MSCI USE4 calibration & validation."""
+    """Download Yahoo Finance prices, estimate the covariance matrix and return the risk report."""
     try:
         mandate = [h.model_dump() for h in req.holdings] if req.holdings else DEFAULT_LIVE_MANDATE
         tickers = [m["ticker"] for m in mandate]

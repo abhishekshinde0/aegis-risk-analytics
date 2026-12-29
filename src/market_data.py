@@ -1,14 +1,13 @@
-"""
-AegisRisk — Live Market Data Ingestion & Institutional Covariance Calibration
-=============================================================================
-Implements institutional risk-model calibration techniques from Axioma V4 and
-MSCI Barra USE4 on live Yahoo Finance (`yfinance`) daily price histories:
-  1. MAD-Based Outlier Winsorization (4.5 MADs; Axioma V4 §6.2)
-  2. Dual-Horizon EWMA Covariance (separate Vol & Corr half-lives; Axioma §8.2, USE4 Table 4.1)
-  3. Newey-West Autocorrelation Adjustment (Bartlett kernel; Axioma §8.3, USE4 §4.1)
-  4. Eigenfactor Risk Adjustment (ERA) via Monte Carlo (MSCI USE4 §4.2 & Appendix B)
-  5. Volatility Regime Adjustment (VRA) cross-sectional multiplier (MSCI USE4 §4.3)
-  6. Out-of-Sample Rolling Backtest Validation (Bias Statistic, 95% CI, MRAD, FC & Turnover)
+"""Market data and covariance estimation.
+
+Downloads daily prices from Yahoo Finance and estimates the covariance matrix with simplified
+versions of published risk-model techniques (Axioma V4 and MSCI Barra USE4):
+  1. Winsorisation at 4.5 median absolute deviations
+  2. Exponentially weighted estimation with separate volatility and correlation half-lives
+  3. Newey-West adjustment for serial correlation
+  4. Eigenfactor risk adjustment (ERA)
+  5. Volatility regime adjustment (VRA)
+  6. Out-of-sample validation of the volatility forecast
 
 Usage:
     python -m src.market_data --lookback 2y --horizon-mode short --export data/live_snapshot.json
@@ -35,7 +34,7 @@ DEFAULT_LIVE_MANDATE: List[Dict] = [
     {"ticker": "LQD",  "name": "Investment Grade Corp Bonds",   "asset_class": "Credit",       "weight": 10.0, "duration": 8.2},
     {"ticker": "HYG",  "name": "High Yield Corporate Debt",     "asset_class": "Credit",       "weight": 7.0,  "duration": 3.8},
     {"ticker": "GLD",  "name": "Physical Gold Trust",           "asset_class": "Commodities",  "weight": 7.0,  "duration": 0.0},
-    {"ticker": "VNQ",  "name": "US & Global REITs",             "asset_class": "Real Estate",  "weight": 5.0,  "duration": 2.0},
+    {"ticker": "VNQ",  "name": "US Real Estate Investment Trusts", "asset_class": "Real Estate",  "weight": 5.0,  "duration": 2.0},
     {"ticker": "SHV",  "name": "Short Treasury Bills (Cash)",   "asset_class": "Cash",         "weight": 5.0,  "duration": 0.3},
 ]
 
@@ -314,7 +313,7 @@ def calibrate_engine_from_prices(
     )
 
     snapshot = {
-        "source": f"Yahoo Finance (Live · {horizon_mode.upper()} Horizon)",
+        "source": f"Yahoo Finance ({horizon_mode} horizon)",
         "as_of_date": str(prices.index[-1].date()),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "observations": int(len(returns)),

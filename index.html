@@ -3,24 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AegisRisk — Enterprise Portfolio Risk Analytics</title>
+  <title>Aegis Risk Analytics</title>
+  <meta name="description" content="Multi-asset portfolio risk: value at risk, stress testing, optimisation and model validation." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><rect width='26' height='26' rx='6' fill='%23257de0'/><path d='M13 5l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V8z' fill='none' stroke='white' stroke-width='2.2'/></svg>" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .tab-btn.active {
-      background-color: #0f172a;
-      color: #ffffff;
-    }
-    .tab-btn:not(.active):hover {
-      background-color: #e2e8f0;
-    }
+    :root{--plane:#f4f6f9;--card:#fff;--ink:#17202e;--ink2:#5b6677;--grid:#e8ebf0;--axis:#c6ccd6;--ring:#dfe3ea;--accent:#1d5fb8;--nav:#101a2b;--nav-ink:#c3ccda;--nav-on:#1f2e47}
+    body{margin:0;color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--plane);display:grid;grid-template:56px 1fr/224px minmax(0,1fr);min-height:100vh}
+    .tabular-nums{font-variant-numeric:tabular-nums}
+    .topbar{grid-column:1/-1;background:var(--nav);color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px;position:sticky;top:0;z-index:30}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;white-space:nowrap}.brand svg{width:26px;height:26px}
+    .chip{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--nav-ink)}.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#0aac23;flex:none}.chip.old::before{background:#fbb315}
+    .side{background:var(--nav);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px)}
+    .tab-btn{color:var(--nav-ink);padding:9px 12px;border-radius:6px;display:flex;gap:11px;align-items:center;font-size:14px;text-align:left}.tab-btn:hover{background:var(--nav-on)}.tab-btn.active{background:var(--nav-on);color:#fff;font-weight:600;box-shadow:inset 3px 0 #257de0}
+    .side svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .foot{margin-top:auto;padding:12px;font-size:12px;color:#94a1b5;line-height:1.6}.foot a{color:var(--nav-ink);text-decoration:underline}
+    main{padding:20px 24px 48px;min-width:0;max-width:1500px;width:100%}
+    .head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}.head h1{font-size:20px;font-weight:650;line-height:1.3}.head p{color:var(--ink2)}
+    .controls[hidden]{display:none!important}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.field{font-size:12px;color:var(--ink2);display:grid;gap:4px;font-weight:500}
+    .field select,.field input,.btn{font-size:14px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:6px 10px;height:36px;max-width:100%}.field input{width:96px}.btn{display:inline-flex;align-items:center;cursor:pointer}.btn:hover{background:#f3f6fb}.btn.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+    :focus-visible,.btn:focus-within{outline:2px solid #257de0;outline-offset:2px}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:14px}.kpi{background:var(--card);border:1px solid var(--ring);border-radius:8px;padding:13px 16px;box-shadow:0 1px 2px rgba(16,26,43,.04)}.kpi .l{font-size:12.5px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}.kpi .v{font-size:26px;font-weight:650;line-height:1.25;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+    .kpi dl{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;font-size:12.5px;margin-top:7px;padding-top:7px;border-top:1px solid var(--grid)}.kpi dt{color:var(--ink2);white-space:nowrap}.kpi dd{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    /* One text scale and corner radius for the sections below */
+    [class~="text-xs"]{font-size:13px!important;line-height:1.5!important}[class*="text-[10px]"],[class*="text-[11px]"]{font-size:12px!important}main [class~="rounded-xl"]{border-radius:8px}main [class~="border-slate-200"]{border-color:var(--ring)}
+    main thead{text-transform:none!important;letter-spacing:0!important;background:none!important}button[class~="bg-slate-900"]{background:var(--accent)!important}
+    @media(min-width:821px){body{background:linear-gradient(90deg,var(--nav) 224px,var(--plane) 224px)}}
+    @media(max-width:820px){body{grid-template:56px auto 1fr/minmax(0,1fr)}.topbar{padding:0 14px}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:4px}.tab-btn{white-space:nowrap;padding:8px 10px}.tab-btn.active{box-shadow:none}.side svg,.foot{display:none}main{padding:16px 14px 40px}.controls{width:100%;display:grid;grid-template-columns:1fr 1fr}.field:first-child{grid-column:1/-1}.field select,.field input{width:100%}.btn{justify-content:center}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:11px 12px}.kpi .v{font-size:20px}.kpi dl{font-size:12px}}
     .heatmap-cell {
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
@@ -30,7 +41,7 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
     }
     input[type="range"] {
-      accent-color: #0f172a;
+      accent-color: #1d5fb8;
     }
     /* Custom subtle scrollbar for tables */
     .table-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
@@ -38,7 +49,7 @@
     .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-opacity">
@@ -50,7 +61,7 @@
   <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
     <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-semibold text-slate-900">Add Portfolio Position</h3>
+        <h3 class="text-base font-semibold text-slate-900">Add position</h3>
         <button id="close-modal-btn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
@@ -62,7 +73,7 @@
             <input id="new-ticker" type="text" required maxlength="12" placeholder="e.g. QQQ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Asset Class</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Asset class</label>
             <select id="new-class" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
               <option value="Equity">Equity</option>
               <option value="Fixed Income">Fixed Income</option>
@@ -83,199 +94,81 @@
             <input id="new-weight" type="number" step="0.5" min="0.5" max="100" value="5" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Ann. Vol (%)</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Volatility (%)</label>
             <input id="new-vol" type="number" step="0.5" min="0.5" max="120" value="22" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Exp. Ret (%)</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Expected return (%)</label>
             <input id="new-ret" type="number" step="0.5" min="-20" max="60" value="11" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-slate-900 focus:outline-none" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Market Beta</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Beta</label>
             <input id="new-beta" type="number" step="0.05" min="-1" max="3" value="1.15" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Duration (Yrs)</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Duration (years)</label>
             <input id="new-dur" type="number" step="0.5" min="0" max="30" value="0" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-slate-900 focus:outline-none" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button id="cancel-modal-btn" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Add &amp; Recalculate</button>
+          <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Add position</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Top Navigation & Global Controls -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 py-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand -->
-        <div class="flex items-center gap-3">
-          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white shadow-xs">
-            <i data-lucide="shield-alert" class="h-5 w-5 text-emerald-400"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-base font-bold tracking-tight text-slate-900">AegisRisk</h1>
-              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200">v3.1 Institutional</span>
-              <span id="data-source-badge" class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200">Stylized Priors</span>
-            </div>
-            <p class="text-xs text-slate-500">Multi-Asset Portfolio Risk, Stress Testing &amp; Governance Engine</p>
-          </div>
-        </div>
-
-        <!-- Global Parameter Controls -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-            <span class="text-xs font-medium text-slate-500">Mandate</span>
-            <select id="preset-select" class="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none cursor-pointer">
-              <option value="global_multi">Global Multi-Asset ($100M)</option>
-              <option value="india_us_growth">India + US Growth Equity ($50M)</option>
-              <option value="defensive_credit">Defensive Treasury &amp; Credit ($250M)</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-            <span class="text-xs font-medium text-slate-500">NAV ($M)</span>
-            <input id="nav-input" type="number" min="1" max="10000" step="10" value="100" class="w-16 bg-transparent text-xs font-semibold text-slate-900 tabular-nums focus:outline-none" />
-          </div>
-
-          <div class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-            <span class="text-xs font-medium text-slate-500">Conf.</span>
-            <select id="conf-select" class="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none cursor-pointer">
-              <option value="0.95">95%</option>
-              <option value="0.99" selected>99%</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-            <span class="text-xs font-medium text-slate-500">Horizon</span>
-            <select id="horizon-select" class="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none cursor-pointer">
-              <option value="1">1-Day</option>
-              <option value="10" selected>10-Day (Basel)</option>
-              <option value="21">21-Day (1M)</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5" title="Axioma V4 §9.2 Numeraire Currency Transform">
-            <span class="text-xs font-medium text-slate-500">CCY</span>
-            <select id="currency-select" class="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none cursor-pointer">
-              <option value="USD" selected>USD ($)</option>
-              <option value="INR">INR (₹)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
-            </select>
-          </div>
-
-          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50" title="Import portfolio positions CSV">
-            <i data-lucide="upload" class="h-3.5 w-3.5"></i>
-            <span>CSV</span>
-            <input id="csv-upload" type="file" accept=".csv" class="hidden" />
-          </label>
-
-          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100" title="Load live empirical snapshot exported by src/market_data.py">
-            <i data-lucide="database" class="h-3.5 w-3.5"></i>
-            <span>Load Snapshot</span>
-            <input id="json-upload" type="file" accept=".json" class="hidden" />
-          </label>
-
-          <button id="export-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
-            <i data-lucide="download" class="h-3.5 w-3.5"></i>
-            <span>Export JSON</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- View Tabs -->
-      <nav class="mt-3 flex items-center gap-1 overflow-x-auto pb-0.5" aria-label="Dashboard sections">
-        <button type="button" data-tab="overview" class="tab-btn active whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors">Executive Overview</button>
-        <button type="button" data-tab="stress" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors">Stress Testing</button>
-        <button type="button" data-tab="correlation" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors">Correlation &amp; Factors</button>
-        <button type="button" data-tab="validation" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors">Model Validation</button>
-        <button type="button" data-tab="governance" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors">Governance &amp; Memo</button>
-        <button type="button" data-tab="methodology" class="tab-btn whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors">Architecture &amp; Math</button>
-      </nav>
-    </div>
+  <header class="topbar">
+    <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#257de0"/><path d="M13 5l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V8z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>Aegis Risk Analytics</div>
+    <span id="data-source-badge" class="chip old">Illustrative assumptions</span>
   </header>
+  <nav class="side" aria-label="Pages">
+    <button type="button" data-tab="overview" class="tab-btn active"><svg viewBox="0 0 18 18"><path d="M2 2h6v7H2zM10 2h6v4h-6zM10 8h6v8h-6zM2 11h6v5H2z"/></svg>Risk overview</button>
+    <button type="button" data-tab="stress" class="tab-btn"><svg viewBox="0 0 18 18"><path d="M3 16V8M9 16V2M15 16v-6"/></svg>Stress testing</button>
+    <button type="button" data-tab="correlation" class="tab-btn"><svg viewBox="0 0 18 18"><path d="M4 4h.01M9 4h.01M14 4h.01M4 9h.01M9 9h.01M14 9h.01M4 14h.01M9 14h.01M14 14h.01"/></svg>Correlation and factors</button>
+    <button type="button" data-tab="validation" class="tab-btn"><svg viewBox="0 0 18 18"><path d="M3 9l4 4 8-9"/></svg>Model validation</button>
+    <button type="button" data-tab="governance" class="tab-btn"><svg viewBox="0 0 18 18"><path d="M2 4h14M2 9h14M2 14h14"/></svg>Limits and reporting</button>
+    <button type="button" data-tab="methodology" class="tab-btn"><svg viewBox="0 0 18 18"><path d="M3 2h9l3 3v11H3zM6 8h6M6 12h6"/></svg>Methodology</button>
+    <div class="foot"><a href="https://github.com/abhishekshinde0">Abhishek Shinde</a><br><a href="https://github.com/abhishekshinde0/aegis-risk-analytics">Source code</a><br><br>Prices are sourced from Yahoo Finance. This dashboard is provided for informational purposes only and does not constitute investment advice.</div>
+  </nav>
 
   <!-- Main Content -->
-  <main class="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-5 space-y-5">
+  <main class="space-y-4">
+    <div class="head">
+      <div><h1 id="page-title">Risk overview</h1><p id="page-sub"></p></div>
+      <div class="controls">
+        <label class="field">Portfolio <select id="preset-select"><option value="global_multi">Global multi-asset</option><option value="india_us_growth">India and US growth equity</option><option value="defensive_credit">Defensive Treasury and credit</option><option value="custom" hidden disabled>Uploaded portfolio</option></select></label>
+        <label class="field">NAV (USD million) <input id="nav-input" type="number" min="1" max="10000" step="10" value="100" /></label>
+        <label class="field">Confidence level <select id="conf-select"><option value="0.95">95%</option><option value="0.99" selected>99%</option></select></label>
+        <label class="field">Horizon <select id="horizon-select"><option value="1">1 day</option><option value="10" selected>10 days</option><option value="21">21 days</option></select></label>
+        <label class="field">Currency <select id="currency-select"><option value="USD" selected>USD</option><option value="INR">INR</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select></label>
+        <label class="btn" title="Columns: ticker, name, asset class, weight, volatility, expected return, beta, duration">Upload portfolio<input id="csv-upload" type="file" accept=".csv" class="sr-only" /></label>
+        <label class="btn" title="JSON file produced by src/market_data.py">Load snapshot<input id="json-upload" type="file" accept=".json" class="sr-only" /></label>
+        <button id="export-btn" type="button" class="btn main">Export report</button>
+      </div>
+    </div>
 
     <!-- Weight Warning Banner (only shown if weights != 100%) -->
     <div id="weight-warning" class="hidden items-center justify-between rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
       <div class="flex items-center gap-2">
         <i data-lucide="alert-triangle" class="h-4 w-4 text-amber-600 shrink-0"></i>
-        <span>Portfolio weights sum to <strong id="weight-sum-warn" class="tabular-nums">100.0%</strong>. Risk analytics use normalized weights until rebalanced.</span>
+        <span>Portfolio weights sum to <strong id="weight-sum-warn" class="tabular-nums">100.0%</strong>. Risk figures are calculated on normalised weights.</span>
       </div>
-      <button id="normalize-banner-btn" type="button" class="rounded-md bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-700">Normalize to 100%</button>
+      <button id="normalize-banner-btn" type="button" class="rounded-md bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-700">Normalise to 100%</button>
     </div>
 
     <!-- ==================== TAB 1: EXECUTIVE OVERVIEW ==================== -->
     <section id="tab-overview" class="tab-panel space-y-5">
       <!-- KPI Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Parametric VaR</span>
-            <span id="kpi-var-badge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">99% · 10D</span>
-          </div>
-          <div id="kpi-var-usd" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">$0.00M</div>
-          <div class="mt-1 flex items-center justify-between text-xs text-slate-500">
-            <span id="kpi-var-pct" class="font-medium text-rose-600 tabular-nums">0.00% NAV</span>
-            <span id="kpi-mc-var" class="tabular-nums">MC: $0.00M</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Expected Shortfall (CVaR)</span>
-            <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">Tail Risk</span>
-          </div>
-          <div id="kpi-cvar-usd" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">$0.00M</div>
-          <div class="mt-1 flex items-center justify-between text-xs text-slate-500">
-            <span id="kpi-cvar-pct" class="font-medium text-rose-700 tabular-nums">0.00% NAV</span>
-            <span id="kpi-tail-ratio" class="tabular-nums">1.15x VaR</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Annualized Volatility</span>
-            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Diversified</span>
-          </div>
-          <div id="kpi-vol" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0.00%</div>
-          <div class="mt-1 flex items-center justify-between text-xs text-slate-500">
-            <span>Div. Benefit</span>
-            <span id="kpi-div-benefit" class="font-semibold text-emerald-700 tabular-nums">-0.0%</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Sharpe Ratio</span>
-            <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Rf = 4.25%</span>
-          </div>
-          <div id="kpi-sharpe" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0.00</div>
-          <div class="mt-1 flex items-center justify-between text-xs text-slate-500">
-            <span id="kpi-er" class="tabular-nums">E[R]: 0.0%</span>
-            <span id="kpi-beta" class="tabular-nums">Beta: 0.00</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Board VaR Limit</span>
-            <span id="kpi-limit-status" class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">PASS</span>
-          </div>
-          <div id="kpi-limit-util" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0.0%</div>
-          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div id="kpi-limit-bar" class="h-full rounded-full bg-emerald-500 transition-all" style="width: 45%"></div>
-          </div>
-        </div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Parametric VaR</div><div class="v" id="kpi-var-usd">–</div><dl><dt>Share of NAV</dt><dd id="kpi-var-pct">–</dd><dt>Monte Carlo VaR</dt><dd id="kpi-mc-var">–</dd><dt>Basis</dt><dd id="kpi-var-badge">–</dd></dl></div>
+        <div class="kpi"><div class="l">Expected shortfall</div><div class="v" id="kpi-cvar-usd">–</div><dl><dt>Share of NAV</dt><dd id="kpi-cvar-pct">–</dd><dt>Multiple of VaR</dt><dd id="kpi-tail-ratio">–</dd></dl></div>
+        <div class="kpi"><div class="l">Annualised volatility</div><div class="v" id="kpi-vol">–</div><dl><dt>Diversification benefit</dt><dd id="kpi-div-benefit">–</dd><dt>Portfolio beta</dt><dd id="kpi-beta">–</dd></dl></div>
+        <div class="kpi"><div class="l">Sharpe ratio</div><div class="v" id="kpi-sharpe">–</div><dl><dt>Expected return</dt><dd id="kpi-er">–</dd><dt>Risk-free rate</dt><dd>4.25%</dd></dl></div>
+        <div class="kpi"><div class="l">VaR limit utilisation</div><div class="v" id="kpi-limit-util">–</div><dl><dt>Status</dt><dd id="kpi-limit-status">–</dd></dl><div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div id="kpi-limit-bar" class="h-full rounded-full"></div></div></div>
       </div>
 
       <!-- Charts Row -->
@@ -284,8 +177,8 @@
         <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">Correlated Monte Carlo P&amp;L Distribution</h2>
-              <p class="text-xs text-slate-500">Cholesky-decomposed multivariate normal paths over selected horizon</p>
+              <h2 class="text-sm font-semibold text-slate-900">Monte Carlo profit and loss distribution</h2>
+              <p class="text-xs text-slate-500">Simulated portfolio profit and loss over the selected horizon</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="mc-paths-select" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:outline-none">
@@ -295,7 +188,7 @@
               </select>
               <button id="rerun-mc-btn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
                 <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
-                <span>Simulate</span>
+                <span>Run simulation</span>
               </button>
             </div>
           </div>
@@ -303,8 +196,8 @@
             <canvas id="mc-chart"></canvas>
           </div>
           <div class="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-slate-500">
-            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-xs bg-slate-700"></span> Normal Regime</span>
-            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-xs bg-rose-500"></span> Tail Losses (&gt; VaR Threshold)</span>
+            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-xs bg-blue-600"></span> Within VaR</span>
+            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-xs bg-rose-500"></span> Losses beyond VaR</span>
             <span id="mc-summary-note" class="ml-auto font-medium text-slate-700 tabular-nums"></span>
           </div>
         </div>
@@ -312,8 +205,8 @@
         <!-- Risk Attribution by Asset Class -->
         <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div class="mb-3">
-            <h2 class="text-sm font-semibold text-slate-900">Capital Weight vs. Risk Share</h2>
-            <p class="text-xs text-slate-500">Euler Component VaR decomposition reveals hidden risk concentration</p>
+            <h2 class="text-sm font-semibold text-slate-900">Capital and risk allocation</h2>
+            <p class="text-xs text-slate-500">Capital weight and contribution to VaR by asset class</p>
           </div>
           <div class="relative h-72">
             <canvas id="attribution-chart"></canvas>
@@ -322,31 +215,31 @@
         </div>
       </div>
 
-      <!-- Active Risk & Portfolio Optimizer Panel (Qontigo / MSCI USE4 / Axioma V4) -->
+      
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">Active Risk vs. 60/40 Benchmark</h2>
-              <p class="text-xs text-slate-500">Ex-ante Tracking Error, Active Share &amp; Concentration (Qontigo / Axioma)</p>
+              <h2 class="text-sm font-semibold text-slate-900">Active risk relative to 60/40 benchmark</h2>
+              <p class="text-xs text-slate-500">Forecast tracking error, active share and concentration</p>
             </div>
-            <span id="active-ccy-pill" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Numeraire: USD</span>
+            <span id="active-ccy-pill" class="font-semibold text-slate-600">USD</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
-              <div class="text-[10px] font-medium text-slate-500">Tracking Error</div>
+              <div class="text-[10px] font-medium text-slate-500">Tracking error</div>
               <div id="ar-te" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.00%</div>
             </div>
             <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
-              <div class="text-[10px] font-medium text-slate-500">Active Share</div>
+              <div class="text-[10px] font-medium text-slate-500">Active share</div>
               <div id="ar-share" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.0%</div>
             </div>
             <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
-              <div class="text-[10px] font-medium text-slate-500">Info. Ratio</div>
+              <div class="text-[10px] font-medium text-slate-500">Information ratio</div>
               <div id="ar-ir" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.00</div>
             </div>
             <div class="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
-              <div class="text-[10px] font-medium text-slate-500">Effective N (1/HI)</div>
+              <div class="text-[10px] font-medium text-slate-500">Effective positions</div>
               <div id="ar-effn" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">0.00</div>
             </div>
           </div>
@@ -356,18 +249,18 @@
         <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">1-Click Institutional Portfolio Optimizer</h2>
-              <p class="text-xs text-slate-500">Long-only constrained allocation (w ≥ 0, ∑w = 1) with Shepard (2009) ERA bias check</p>
+              <h2 class="text-sm font-semibold text-slate-900">Portfolio optimisation</h2>
+              <p class="text-xs text-slate-500">Long-only, fully invested portfolios</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button id="opt-minvar-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Min-Variance</button>
-              <button id="opt-sharpe-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Max Sharpe</button>
-              <button id="opt-erc-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Risk Parity</button>
+              <button id="opt-minvar-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Minimum variance</button>
+              <button id="opt-sharpe-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Maximum Sharpe ratio</button>
+              <button id="opt-erc-btn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">Risk parity</button>
               <button id="opt-revert-btn" type="button" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">Revert</button>
             </div>
           </div>
           <div id="opt-result-bar" class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
-            <span>Select an optimization objective above to preview volatility/Sharpe impact or apply institutional weights directly.</span>
+            <span>Select an objective to apply the optimised weights to the portfolio.</span>
           </div>
           <div id="shepard-bias-note" class="text-[11px] text-slate-500"></div>
         </div>
@@ -377,14 +270,14 @@
       <div class="rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">Positions &amp; Euler Risk Decomposition</h2>
-            <p class="text-xs text-slate-500">Edit any weight inline to stress-test allocation changes in real time</p>
+            <h2 class="text-sm font-semibold text-slate-900">Positions and risk contribution</h2>
+            <p class="text-xs text-slate-500">Position weights can be edited in the table</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="normalize-btn" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Normalize Weights</button>
+            <button id="normalize-btn" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Normalise weights</button>
             <button id="add-pos-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
               <i data-lucide="plus" class="h-3.5 w-3.5"></i>
-              <span>Add Position</span>
+              <span>Add position</span>
             </button>
           </div>
         </div>
@@ -392,15 +285,15 @@
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
               <tr>
-                <th class="px-4 py-2.5">Ticker &amp; Instrument</th>
-                <th class="px-3 py-2.5">Asset Class</th>
+                <th class="px-4 py-2.5">Instrument</th>
+                <th class="px-3 py-2.5">Asset class</th>
                 <th class="px-3 py-2.5 text-right">Weight (%)</th>
                 <th class="px-3 py-2.5 text-right">Notional</th>
-                <th class="px-3 py-2.5 text-right">Ann. Vol</th>
+                <th class="px-3 py-2.5 text-right">Volatility</th>
                 <th class="px-3 py-2.5 text-right">Beta</th>
                 <th class="px-3 py-2.5 text-right">Marginal VaR</th>
                 <th class="px-3 py-2.5 text-right">Component VaR</th>
-                <th class="px-3 py-2.5 text-right">Risk Share</th>
+                <th class="px-3 py-2.5 text-right">Share of risk</th>
                 <th class="px-3 py-2.5 text-center">Action</th>
               </tr>
             </thead>
@@ -417,49 +310,49 @@
         <!-- Historical & Hypothetical Scenarios Chart -->
         <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div class="mb-3">
-            <h2 class="text-sm font-semibold text-slate-900">Macro &amp; Historical Stress Scenarios</h2>
-            <p class="text-xs text-slate-500">Click any scenario card below to inspect position-level P&amp;L drawdown</p>
+            <h2 class="text-sm font-semibold text-slate-900">Stress scenario results</h2>
+            <p class="text-xs text-slate-500">Portfolio impact as a percentage of NAV</p>
           </div>
           <div class="relative h-72">
             <canvas id="stress-chart"></canvas>
           </div>
         </div>
 
-        <!-- Custom Macro Shock Builder -->
+        <!-- Custom scenario -->
         <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
               <div>
-                <h2 class="text-sm font-semibold text-slate-900">Custom Macro Shock Builder</h2>
-                <p class="text-xs text-slate-500">Simulate bespoke factor shocks across your mandate</p>
+                <h2 class="text-sm font-semibold text-slate-900">Custom scenario</h2>
+                <p class="text-xs text-slate-500">User-defined market shocks applied to the portfolio</p>
               </div>
               <button id="reset-shock-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900 underline">Reset</button>
             </div>
             <div class="space-y-3.5">
               <div>
                 <div class="flex justify-between text-xs mb-1">
-                  <span class="font-medium text-slate-700">Global Equity Shock</span>
+                  <span class="font-medium text-slate-700">Global equities</span>
                   <span id="shock-eq-val" class="font-semibold text-rose-600 tabular-nums">-20%</span>
                 </div>
                 <input id="shock-eq" type="range" min="-50" max="20" step="1" value="-20" class="w-full" />
               </div>
               <div>
                 <div class="flex justify-between text-xs mb-1">
-                  <span class="font-medium text-slate-700">Yield Curve Parallel Shift (bps)</span>
+                  <span class="font-medium text-slate-700">Parallel yield curve shift</span>
                   <span id="shock-rate-val" class="font-semibold text-amber-700 tabular-nums">+150 bps</span>
                 </div>
                 <input id="shock-rate" type="range" min="-200" max="300" step="25" value="150" class="w-full" />
               </div>
               <div>
                 <div class="flex justify-between text-xs mb-1">
-                  <span class="font-medium text-slate-700">Credit Spread Widening (bps)</span>
+                  <span class="font-medium text-slate-700">Credit spread change</span>
                   <span id="shock-credit-val" class="font-semibold text-rose-600 tabular-nums">+200 bps</span>
                 </div>
                 <input id="shock-credit" type="range" min="-100" max="600" step="25" value="200" class="w-full" />
               </div>
               <div>
                 <div class="flex justify-between text-xs mb-1">
-                  <span class="font-medium text-slate-700">Gold / Commodities Shock</span>
+                  <span class="font-medium text-slate-700">Commodities</span>
                   <span id="shock-comm-val" class="font-semibold text-emerald-700 tabular-nums">+10%</span>
                 </div>
                 <input id="shock-comm" type="range" min="-30" max="40" step="1" value="10" class="w-full" />
@@ -467,14 +360,14 @@
             </div>
           </div>
 
-          <div class="mt-4 rounded-xl bg-slate-900 p-3.5 text-white flex items-center justify-between">
+          <div class="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between">
             <div>
-              <div class="text-[11px] uppercase tracking-wider text-slate-400">Custom Shock Impact</div>
+              <div class="text-[11px] text-slate-500">Scenario impact</div>
               <div id="custom-shock-usd" class="text-xl font-bold tabular-nums">-$0.00M</div>
             </div>
             <div class="text-right">
-              <div class="text-[11px] uppercase tracking-wider text-slate-400">Stressed NAV</div>
-              <div id="custom-shock-nav" class="text-base font-semibold text-emerald-400 tabular-nums">$100.00M</div>
+              <div class="text-[11px] text-slate-500">NAV after scenario</div>
+              <div id="custom-shock-nav" class="text-base font-semibold tabular-nums">$100.00M</div>
             </div>
           </div>
         </div>
@@ -487,7 +380,7 @@
       <div class="rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
         <div class="border-b border-slate-200 px-4 py-3 flex items-center justify-between">
           <div>
-            <h3 id="selected-scenario-title" class="text-sm font-semibold text-slate-900">Scenario Impact Breakdown</h3>
+            <h3 id="selected-scenario-title" class="text-sm font-semibold text-slate-900">Scenario impact by position</h3>
             <p id="selected-scenario-desc" class="text-xs text-slate-500"></p>
           </div>
           <span id="selected-scenario-total" class="rounded-lg bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 tabular-nums"></span>
@@ -497,11 +390,11 @@
             <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
               <tr>
                 <th class="px-4 py-2.5">Instrument</th>
-                <th class="px-3 py-2.5">Asset Class</th>
-                <th class="px-3 py-2.5 text-right">Current Value</th>
-                <th class="px-3 py-2.5 text-right">Applied Shock</th>
-                <th class="px-3 py-2.5 text-right">P&amp;L Impact</th>
-                <th class="px-3 py-2.5 text-right">Post-Shock Value</th>
+                <th class="px-3 py-2.5">Asset class</th>
+                <th class="px-3 py-2.5 text-right">Current value</th>
+                <th class="px-3 py-2.5 text-right">Shock</th>
+                <th class="px-3 py-2.5 text-right">Profit and loss</th>
+                <th class="px-3 py-2.5 text-right">Value after scenario</th>
               </tr>
             </thead>
             <tbody id="stress-tbody" class="divide-y divide-slate-100"></tbody>
@@ -517,53 +410,53 @@
         <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">Cross-Asset Correlation Matrix</h2>
-              <p class="text-xs text-slate-500">Click or hover any cell to inspect pairwise correlation &amp; hedge efficiency</p>
+              <h2 class="text-sm font-semibold text-slate-900">Correlation matrix</h2>
+              <p class="text-xs text-slate-500">Pairwise correlation of daily returns</p>
             </div>
             <div class="flex items-center gap-2 text-[10px] font-medium text-slate-500">
-              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">-0.4 Hedge</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">0.0 Neutral</span>
-              <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">+1.0 Sync</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Negative</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Low</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">High</span>
             </div>
           </div>
           <div id="corr-matrix-container" class="overflow-x-auto table-scroll"></div>
           <div id="corr-inspector" class="mt-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700">
-            Hover over a cell in the matrix to inspect pairwise correlation diagnostics.
+            Select a cell to view the correlation between two positions.
           </div>
         </div>
 
         <!-- Risk-Return Bubble Scatter -->
         <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div class="mb-3">
-            <h2 class="text-sm font-semibold text-slate-900">Risk-Return Efficiency Map</h2>
-            <p class="text-xs text-slate-500">Annualized volatility vs. expected return (bubble size = weight)</p>
+            <h2 class="text-sm font-semibold text-slate-900">Risk and return by position</h2>
+            <p class="text-xs text-slate-500">Bubble size represents portfolio weight</p>
           </div>
           <div class="relative h-72">
             <canvas id="scatter-chart"></canvas>
           </div>
           <div class="mt-3 grid grid-cols-3 gap-2 text-center">
             <div class="rounded-lg bg-slate-50 p-2 border border-slate-100">
-              <div class="text-[10px] font-medium text-slate-500">Portfolio Beta</div>
+              <div class="text-[10px] font-medium text-slate-500">Portfolio beta</div>
               <div id="factor-beta" class="text-sm font-bold text-slate-900 tabular-nums">0.00</div>
             </div>
             <div class="rounded-lg bg-slate-50 p-2 border border-slate-100">
-              <div class="text-[10px] font-medium text-slate-500">Eff. Duration</div>
+              <div class="text-[10px] font-medium text-slate-500">Effective duration</div>
               <div id="factor-duration" class="text-sm font-bold text-slate-900 tabular-nums">0.00 yrs</div>
             </div>
             <div class="rounded-lg bg-slate-50 p-2 border border-slate-100">
-              <div class="text-[10px] font-medium text-slate-500">DV01 (+1bp)</div>
+              <div class="text-[10px] font-medium text-slate-500">DV01</div>
               <div id="factor-dv01" class="text-sm font-bold text-slate-900 tabular-nums">-$0k</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- PCA Statistical Eigenfactor Scree & Factor vs. Specific Risk (Axioma V4 §5.6 & §7.1) -->
+      
       <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">PCA Eigenfactor Scree &amp; Systematic vs. Specific Risk</h2>
-            <p class="text-xs text-slate-500">Symmetric eigendecomposition (Q = U D Uᵀ) quantifying independent macro drivers vs. idiosyncratic variance</p>
+            <h2 class="text-sm font-semibold text-slate-900">Principal component analysis</h2>
+            <p class="text-xs text-slate-500">Share of asset variance explained by each principal component</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
             <span id="pca-sys-badge" class="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-blue-800 tabular-nums">Top-3 Systematic: 0.0%</span>
@@ -577,70 +470,39 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: MODEL VALIDATION (AXIOMA / BARRA) ==================== -->
+    
     <section id="tab-validation" class="tab-panel hidden space-y-5">
       <!-- Calibration Controls Bar -->
       <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm font-semibold text-slate-900">Institutional Model Calibration &amp; Backtest Controls</h2>
-          <p id="val-source-desc" class="text-xs text-slate-500">Axioma V4 &amp; MSCI Barra USE4 dual-horizon estimation, ERA, and VRA diagnostics</p>
+          <h2 class="text-sm font-semibold text-slate-900">Model settings</h2>
+          <p id="val-source-desc" class="text-xs text-slate-500">Changing a setting replaces the market data backtest with a simulated backtest</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-            <span class="text-xs font-medium text-slate-500">Model Horizon</span>
+            <span class="text-xs font-medium text-slate-500">Estimation horizon</span>
             <select id="val-horizon-select" class="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none cursor-pointer">
-              <option value="short" selected>Short-Horizon (63d Vol / 252d Corr)</option>
-              <option value="long">Long-Horizon (180d Vol / 504d Corr)</option>
+              <option value="short" selected>Short (63 and 252 days)</option>
+              <option value="long">Long (180 and 504 days)</option>
             </select>
           </div>
           <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 cursor-pointer">
             <input id="val-era-toggle" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
-            <span>ERA (Eigenfactor Adj.)</span>
+            <span>Eigenfactor adjustment</span>
           </label>
           <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 cursor-pointer">
             <input id="val-vra-toggle" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
-            <span>VRA (Regime Adj.)</span>
+            <span>Volatility regime adjustment</span>
           </label>
         </div>
       </div>
 
       <!-- 4 Validation KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Bias Statistic (B)</span>
-            <span id="val-bias-badge" class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">UNBIASED</span>
-          </div>
-          <div id="val-bias" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">1.00</div>
-          <div id="val-bias-ci" class="mt-1 text-xs text-slate-500 tabular-nums">95% CI: [0.91, 1.09] · Ideal = 1.00</div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Rolling MRAD</span>
-            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Accuracy</span>
-          </div>
-          <div id="val-mrad" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0.19</div>
-          <div id="val-mrad-floor" class="mt-1 text-xs text-slate-500 tabular-nums">Kurtosis k=3.0 · Floor: 0.170 (USE4 C2)</div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Forecast Variability (FC)</span>
-            <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Stability</span>
-          </div>
-          <div id="val-fc" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">1.20%</div>
-          <div id="val-turnover" class="mt-1 text-xs text-slate-500 tabular-nums">Induced Turnover ≈ 7.2% (6×FC)</div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Model-Predicted Beta</span>
-            <span id="val-vra-lambda" class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 tabular-nums">VRA λ = 1.00x</span>
-          </div>
-          <div id="val-pred-beta" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0.68</div>
-          <div class="mt-1 text-xs text-slate-500">Covariance-implied (wᵀQm / mᵀQm)</div>
-        </div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Bias statistic</div><div class="v" id="val-bias">–</div><dl><dt>95% confidence interval</dt><dd id="val-bias-ci">–</dd><dt>Assessment</dt><dd id="val-bias-badge">–</dd></dl></div>
+        <div class="kpi"><div class="l">Mean rolling absolute deviation</div><div class="v" id="val-mrad">–</div><dl><dt>Reference level</dt><dd id="val-mrad-floor">–</dd></dl></div>
+        <div class="kpi"><div class="l">Forecast variability</div><div class="v" id="val-fc">–</div><dl><dt>Implied turnover</dt><dd id="val-turnover">–</dd></dl></div>
+        <div class="kpi"><div class="l">Predicted beta</div><div class="v" id="val-pred-beta">–</div><dl><dt>Regime multiplier</dt><dd id="val-vra-lambda">–</dd></dl></div>
       </div>
 
       <!-- Out-of-Sample Volatility Backtest & Rolling Bias Band Charts -->
@@ -648,8 +510,8 @@
         <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 class="text-sm font-semibold text-slate-900">Predicted vs. Realized Volatility Backtest</h3>
-              <p class="text-xs text-slate-500">Ex-ante model forecast vs. trailing 21-day realized volatility</p>
+              <h3 class="text-sm font-semibold text-slate-900">Forecast and realised volatility</h3>
+              <p class="text-xs text-slate-500">Forecast compared with trailing 21-day realised volatility</p>
             </div>
             <span id="val-regime-pill" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">Simulated Regime Backtest (252d)</span>
           </div>
@@ -660,8 +522,8 @@
 
         <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div class="mb-3">
-            <h3 class="text-sm font-semibold text-slate-900">Rolling Bias Statistic Band (MSCI USE4)</h3>
-            <p class="text-xs text-slate-500">Rolling bias vs. ideal 1.00 and P5/P95 reference bands [0.66, 1.34]</p>
+            <h3 class="text-sm font-semibold text-slate-900">Rolling bias statistic</h3>
+            <p class="text-xs text-slate-500">Expected value of 1.00 with a 5% to 95% reference range</p>
           </div>
           <div class="relative h-64">
             <canvas id="bias-band-chart"></canvas>
@@ -677,34 +539,34 @@
         <!-- Policy Limits Configurator -->
         <div class="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-4">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">Enterprise Risk Policy Limits</h2>
-            <p class="text-xs text-slate-500">Adjust board-mandated guardrails to test live compliance monitoring</p>
+            <h2 class="text-sm font-semibold text-slate-900">Risk limits</h2>
+            <p class="text-xs text-slate-500">Limits are illustrative and can be adjusted</p>
           </div>
           <div class="space-y-3">
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-slate-700">Max Horizon VaR (% of NAV)</span>
+                <span class="font-medium text-slate-700">VaR as a percentage of NAV</span>
                 <span id="lim-var-val" class="font-semibold text-slate-900 tabular-nums">8.0%</span>
               </div>
               <input id="lim-var" type="range" min="2" max="20" step="0.5" value="8" class="w-full" />
             </div>
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-slate-700">Max Single-Position Risk Share (%)</span>
+                <span class="font-medium text-slate-700">Largest position share of risk</span>
                 <span id="lim-conc-val" class="font-semibold text-slate-900 tabular-nums">35%</span>
               </div>
               <input id="lim-conc" type="range" min="15" max="70" step="5" value="35" class="w-full" />
             </div>
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-slate-700">Max Portfolio Equity Beta</span>
+                <span class="font-medium text-slate-700">Portfolio beta</span>
                 <span id="lim-beta-val" class="font-semibold text-slate-900 tabular-nums">0.85</span>
               </div>
               <input id="lim-beta" type="range" min="0.3" max="1.5" step="0.05" value="0.85" class="w-full" />
             </div>
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-slate-700">Max GFC Stress Drawdown (%)</span>
+                <span class="font-medium text-slate-700">Loss in the 2008 scenario</span>
                 <span id="lim-stress-val" class="font-semibold text-slate-900 tabular-nums">25%</span>
               </div>
               <input id="lim-stress" type="range" min="10" max="45" step="1" value="25" class="w-full" />
@@ -719,12 +581,12 @@
         <div class="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">Automated Risk Committee Executive Brief</h2>
-              <p class="text-xs text-slate-500">Deterministic natural-language synthesis grounded in live portfolio metrics</p>
+              <h2 class="text-sm font-semibold text-slate-900">Risk committee report</h2>
+              <p class="text-xs text-slate-500">Summary of the current portfolio and settings</p>
             </div>
             <button id="copy-memo-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
               <i data-lucide="copy" class="h-3.5 w-3.5"></i>
-              <span>Copy Memo</span>
+              <span>Copy report</span>
             </button>
           </div>
           <div id="exec-memo-body" class="flex-1 rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs leading-relaxed text-slate-700 space-y-3 font-normal"></div>
@@ -736,23 +598,27 @@
     <section id="tab-methodology" class="tab-panel hidden space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-          <h2 class="text-sm font-bold text-slate-900">Quantitative Risk Methodology (v3.1 Institutional)</h2>
+          <h2 class="text-sm font-bold text-slate-900">Risk methodology</h2>
           <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-            <p><strong class="text-slate-900">1. Robust Data &amp; Dual-Horizon EWMA + Newey-West (Axioma V4 / MSCI USE4):</strong> Daily returns are winsorized at <em>4.5 MADs</em> (high breakdown point) before estimating separate volatility (63d/180d) and correlation (252d/504d) half-lives with Bartlett-kernel Newey-West lag corrections for serial correlation.</p>
-            <p><strong class="text-slate-900">2. Eigenfactor Risk Adjustment (ERA) &amp; Volatility Regime Adjustment (VRA):</strong> Monte Carlo ERA corrects systematic under-prediction of low-volatility eigenfactors in diversified/optimized portfolios, while VRA scales volatilities via a cross-sectional standardized bias multiplier <em>λ</em> without distorting correlations.</p>
-            <p><strong class="text-slate-900">3. Parametric, Historical &amp; Correlated Monte Carlo VaR/CVaR:</strong> Combines analytical VaR/CVaR (Basel III FRTB), Cholesky-decomposed Monte Carlo simulation (<em>Σ = L L<sup>T</sup></em>), and Euler Component VaR decomposition (<em>∑ CVaR<sub>i</sub> = VaR<sub>p</sub></em>).</p>
-            <p><strong class="text-slate-900">4. Risk Model Evaluation Suite (Qontigo / MSCI USE4):</strong> Backtests out-of-sample accuracy via the <em>Bias Statistic</em> (95% CI <em>1 ± √(2/T)</em>), Rolling Bias Band [0.66, 1.34], empirical kurtosis-adjusted <em>MRAD</em> floor (USE4 Fig. C2), covariance-implied <em>Predicted Beta</em>, and <em>Forecast Variability (FC)</em> with implied turnover (<em>≈ 6 × FC</em>).</p>
-            <p><strong class="text-slate-900">5. Active Risk, Portfolio Optimization, PCA &amp; Numeraire FX (Axioma V4 / Shepard 2009):</strong> Decomposes Ex-Ante Tracking Error, Active Share, Information Ratio, PCA eigenfactor variance (<em>Q = UDU<sup>T</sup></em>), Herfindahl Effective N (<em>1/∑w<sub>i</sub><sup>2</sup></em>), constrained Min-Var/Max-Sharpe/Risk-Parity optimization, and Axioma §9.2 numeraire currency variance transforms.</p>
+            <p><strong class="text-slate-900">Covariance estimation.</strong> Daily returns are winsorised at 4.5 median absolute deviations. Volatilities and correlations are estimated with separate exponentially weighted half-lives (63 and 252 days, or 180 and 504 days) and a Newey-West adjustment for serial correlation.</p>
+            <p><strong class="text-slate-900">Risk adjustments.</strong> The eigenfactor risk adjustment (ERA) corrects the under-prediction of risk in optimised portfolios. The volatility regime adjustment (VRA) scales volatilities to recent market conditions without changing correlations.</p>
+            <p><strong class="text-slate-900">Value at risk.</strong> Parametric VaR and expected shortfall assume normally distributed returns. Monte Carlo VaR simulates correlated normal returns. Component VaR allocates total VaR to positions and sums to the portfolio total.</p>
+            <p><strong class="text-slate-900">Active risk.</strong> Tracking error, active share and the information ratio are measured against a benchmark of 60% equity and 40% fixed income and credit, equally weighted within each group.</p>
+            <p><strong class="text-slate-900">Optimisation.</strong> Minimum-variance, maximum Sharpe ratio and risk parity portfolios are long-only and fully invested.</p>
+            <p><strong class="text-slate-900">Model validation.</strong> The bias statistic is the standard deviation of returns divided by forecast volatility, with an expected value of 1.00. Forecast variability measures the average daily change in the volatility forecast.</p>
+            <p><strong class="text-slate-900">References.</strong> The methods are simplified versions of techniques published by Axioma, Qontigo and MSCI Barra. Results have not been compared with those vendors' models.</p>
           </div>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-          <h2 class="text-sm font-bold text-slate-900">Enterprise System Architecture (GitHub Repo)</h2>
+          <h2 class="text-sm font-bold text-slate-900">Assumptions and limitations</h2>
           <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-            <p><strong class="text-slate-900">Frontend Workbench (<code class="bg-slate-100 px-1 rounded">index.html</code>):</strong> Zero-build institutional dashboard deployable directly to GitHub Pages with real-time client-side Cholesky simulation and CSV ingestion.</p>
-            <p><strong class="text-slate-900">Python Quant Core (<code class="bg-slate-100 px-1 rounded">src/risk_engine.py</code>):</strong> Vectorized NumPy/SciPy/Pandas risk engine implementing Historical, Parametric, and Monte Carlo VaR/CVaR, stress testing, and policy limit validation.</p>
-            <p><strong class="text-slate-900">REST API Layer (<code class="bg-slate-100 px-1 rounded">src/api.py</code>):</strong> FastAPI microservice with Pydantic validation schemas ready for containerized deployment and downstream BI or LLM copilot integration.</p>
-            <p><strong class="text-slate-900">Automated Verification (<code class="bg-slate-100 px-1 rounded">tests/test_risk_engine.py</code>):</strong> Unit test suite validating Euler additivity (<em>∑ CVaR<sub>i</sub> = VaR<sub>p</sub></em>), CVaR ≥ VaR coherence, and stress-test linearity.</p>
+            <p><strong class="text-slate-900">Return distribution.</strong> Parametric and Monte Carlo VaR assume normal returns and share one covariance matrix. Tail losses may be understated, and agreement between the two methods is not independent confirmation.</p>
+            <p><strong class="text-slate-900">Stress scenarios.</strong> Each scenario applies one fixed shock per asset class. The scenarios are approximations and do not replay historical daily market movements.</p>
+            <p><strong class="text-slate-900">Expected returns.</strong> When market data is loaded, expected returns are historical averages, which are weak predictors of future returns.</p>
+            <p><strong class="text-slate-900">Backtest.</strong> The backtest evaluates an exponentially weighted forecast of portfolio volatility rather than the full covariance model.</p>
+            <p><strong class="text-slate-900">Market data.</strong> The global multi-asset portfolio uses Yahoo Finance prices updated each weekday. The other portfolios and uploaded files use illustrative or assumed correlations, and their backtests are simulated.</p>
+            <p><strong class="text-slate-900">Currency.</strong> Currency conversion uses fixed illustrative exchange rates and volatilities.</p>
           </div>
         </div>
       </div>
@@ -760,19 +626,16 @@
 
   </main>
 
-  <footer class="border-t border-slate-200 bg-white py-3 text-center text-[11px] text-slate-400">
-    AegisRisk Enterprise Portfolio Risk Analytics Prototype · Illustrative Multi-Asset Models for Analytical Demonstration
-  </footer>
 
   <script>
     // =========================================================================
-    // 1. DATA & PRESETS (Illustrative Institutional Mandates)
+    // 1. DATA & PRESETS (illustrative)
     // =========================================================================
     const RISK_FREE_RATE = 0.0425;
 
     const ASSET_CLASS_COLORS = {
-      'Equity': '#0f172a',
-      'Fixed Income': '#2563eb',
+      'Equity': '#257de0',
+      'Fixed Income': '#f47230',
       'Credit': '#7c3aed',
       'Commodities': '#d97706',
       'Real Estate': '#0d9488',
@@ -800,7 +663,7 @@
           { id: 'p5', ticker: 'LQD',     name: 'Investment Grade Corp Bond',assetClass: 'Credit',       weight: 10, vol: 8.8,  ret: 5.6,  beta: 0.25, duration: 8.2 },
           { id: 'p6', ticker: 'HYG',     name: 'High Yield Corporate Debt', assetClass: 'Credit',       weight: 7,  vol: 11.2, ret: 7.2,  beta: 0.52, duration: 3.8 },
           { id: 'p7', ticker: 'GLD',     name: 'Physical Gold Trust',       assetClass: 'Commodities',  weight: 7,  vol: 14.8, ret: 6.5,  beta: 0.05, duration: 0.0 },
-          { id: 'p8', ticker: 'VNQ',     name: 'Global Commercial REITs',   assetClass: 'Real Estate',  weight: 5,  vol: 18.6, ret: 8.0,  beta: 0.78, duration: 2.0 },
+          { id: 'p8', ticker: 'VNQ',     name: 'US Real Estate Investment Trusts',   assetClass: 'Real Estate',  weight: 5,  vol: 18.6, ret: 8.0,  beta: 0.78, duration: 2.0 },
           { id: 'p9', ticker: 'SHV',     name: 'USD Treasury Bills (Cash)', assetClass: 'Cash',         weight: 5,  vol: 0.8,  ret: 4.3,  beta: 0.00, duration: 0.3 }
         ]
       },
@@ -822,7 +685,7 @@
           { id: 'd1', ticker: 'IEF',     name: 'US 7-10Y Treasury Note',    assetClass: 'Fixed Income', weight: 32, vol: 7.4,  ret: 4.5,  beta: -0.10, duration: 7.5 },
           { id: 'd2', ticker: 'SHY',     name: 'US 1-3Y Short Treasury',    assetClass: 'Fixed Income', weight: 20, vol: 2.6,  ret: 4.3,  beta: -0.02, duration: 1.9 },
           { id: 'd3', ticker: 'LQD',     name: 'Investment Grade Credit',   assetClass: 'Credit',       weight: 20, vol: 8.8,  ret: 5.6,  beta: 0.25, duration: 8.2 },
-          { id: 'd4', ticker: 'SPY',     name: 'US Low-Vol Large Cap',      assetClass: 'Equity',       weight: 12, vol: 14.0, ret: 8.5,  beta: 0.82, duration: 0.0 },
+          { id: 'd4', ticker: 'SPY',     name: 'US Large Cap Equity',      assetClass: 'Equity',       weight: 12, vol: 14.0, ret: 8.5,  beta: 0.82, duration: 0.0 },
           { id: 'd5', ticker: 'GLD',     name: 'Gold Inflation Hedge',      assetClass: 'Commodities',  weight: 8,  vol: 14.8, ret: 6.5,  beta: 0.05, duration: 0.0 },
           { id: 'd6', ticker: 'SHV',     name: 'Cash & T-Bills',            assetClass: 'Cash',         weight: 8,  vol: 0.8,  ret: 4.3,  beta: 0.00, duration: 0.3 }
         ]
@@ -832,32 +695,32 @@
     const STRESS_SCENARIOS = [
       {
         id: 'gfc_2008',
-        name: '2008 Global Financial Crisis',
-        desc: 'Severe systemic equity crash, credit freeze, flight-to-quality rally in sovereigns & gold.',
+        name: '2008 global financial crisis',
+        desc: 'Equities and credit decline sharply while government bonds and gold appreciate.',
         shocks: { 'Equity': -0.42, 'Fixed Income': 0.14, 'Credit': -0.22, 'Commodities': 0.12, 'Real Estate': -0.48, 'Cash': 0.005 }
       },
       {
         id: 'covid_2020',
-        name: '2020 COVID-19 Liquidity Shock',
-        desc: 'Rapid 30-day global risk-off drawdown with sharp credit widening and Treasury rally.',
+        name: '2020 COVID-19 shock',
+        desc: 'Equities decline rapidly, credit spreads widen and government bonds appreciate.',
         shocks: { 'Equity': -0.34, 'Fixed Income': 0.10, 'Credit': -0.16, 'Commodities': 0.04, 'Real Estate': -0.30, 'Cash': 0.002 }
       },
       {
         id: 'rates_2022',
-        name: '2022 Inflation & Rate-Hike Shock',
-        desc: 'Simultaneous equity-bond selloff (+300bps policy tightening) breaking traditional 60/40 hedges.',
+        name: '2022 inflation and rate shock',
+        desc: 'Equities and bonds decline together as policy rates increase.',
         shocks: { 'Equity': -0.22, 'Fixed Income': -0.15, 'Credit': -0.14, 'Commodities': 0.03, 'Real Estate': -0.26, 'Cash': 0.02 }
       },
       {
         id: 'em_fx',
-        name: 'EM & FX Contagion Shock',
-        desc: 'USD surge (+12%), emerging-market capital outflows, and sovereign spread widening.',
+        name: 'Emerging market shock',
+        desc: 'The US dollar appreciates and capital leaves emerging markets.',
         shocks: { 'Equity': -0.20, 'Fixed Income': 0.05, 'Credit': -0.12, 'Commodities': 0.08, 'Real Estate': -0.15, 'Cash': 0.01 }
       },
       {
         id: 'stagflation',
-        name: 'Stagflation Regime Shift',
-        desc: 'Persistent inflation alongside contracting GDP; real assets & gold outperform nominal assets.',
+        name: 'Stagflation',
+        desc: 'Inflation persists while output contracts, and commodities appreciate.',
         shocks: { 'Equity': -0.25, 'Fixed Income': -0.11, 'Credit': -0.15, 'Commodities': 0.22, 'Real Estate': -0.18, 'Cash': 0.015 }
       }
     ];
@@ -877,7 +740,7 @@
       limits: { maxVarPct: 8.0, maxSingleRiskShare: 35, maxBeta: 0.85, maxGfcDrawdown: 25 },
       activeTab: 'overview',
       customCorrMatrix: null,
-      dataSourceLabel: 'Stylized Priors',
+      dataSourceLabel: 'Illustrative assumptions',
       horizonMode: 'short',
       useEra: true,
       useVra: true,
@@ -895,6 +758,10 @@
       EUR: { symbol: '€', rate: 0.92, fxVol: 0.075, fxCorr: -0.15 },
       GBP: { symbol: '£', rate: 0.79, fxVol: 0.082, fxCorr: -0.18 }
     };
+
+    Chart.defaults.animation = false;
+    Chart.defaults.font.family = 'system-ui, "Segoe UI", sans-serif';
+    Chart.defaults.color = '#5b6677';
 
     // Chart instances
     let mcChart = null;
@@ -1522,37 +1389,37 @@
     function renderValidationView(m) {
       const v = m.validation;
       document.getElementById('val-bias').textContent = v.bias_statistic.toFixed(3);
-      document.getElementById('val-bias-ci').textContent = `95% CI: [${v.ci_95_low.toFixed(2)}, ${v.ci_95_high.toFixed(2)}] · Ideal = 1.00`;
+      document.getElementById('val-bias-ci').textContent = `${v.ci_95_low.toFixed(2)} to ${v.ci_95_high.toFixed(2)}`;
 
       const badge = document.getElementById('val-bias-badge');
       if (v.is_unbiased) {
-        badge.textContent = 'UNBIASED';
-        badge.className = 'rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700';
+        badge.textContent = 'Unbiased';
+        badge.className = 'font-semibold text-emerald-700';
       } else if (v.bias_statistic < v.ci_95_low) {
-        badge.textContent = 'OVER-PREDICT';
-        badge.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800';
+        badge.textContent = 'Risk overstated';
+        badge.className = 'font-semibold text-amber-800';
       } else {
-        badge.textContent = 'UNDER-PREDICT';
-        badge.className = 'rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700';
+        badge.textContent = 'Risk understated';
+        badge.className = 'font-semibold text-rose-700';
       }
 
       document.getElementById('val-mrad').textContent = v.mrad.toFixed(3);
       const kurtVal = typeof v.kurtosis === 'number' ? v.kurtosis : 3.4;
       const floorVal = typeof v.mrad_floor === 'number' ? v.mrad_floor : interpMradFloor(kurtVal);
-      document.getElementById('val-mrad-floor').textContent = `Kurtosis k=${kurtVal.toFixed(1)} · Floor: ${floorVal.toFixed(3)} (USE4 C2)`;
+      document.getElementById('val-mrad-floor').textContent = floorVal.toFixed(3);
       document.getElementById('val-fc').textContent = `${v.forecast_change_pct.toFixed(2)}%`;
-      document.getElementById('val-turnover').textContent = `Induced Turnover ≈ ${v.induced_turnover_pct.toFixed(1)}% (6×FC)`;
+      document.getElementById('val-turnover').textContent = `${v.induced_turnover_pct.toFixed(1)}%`;
       document.getElementById('val-pred-beta').textContent = m.predictedBeta.toFixed(2);
-      document.getElementById('val-vra-lambda').textContent = `VRA λ = ${m.activeVra.toFixed(2)}x`;
+      document.getElementById('val-vra-lambda').textContent = `${m.activeVra.toFixed(2)}x`;
 
       const pill = document.getElementById('val-regime-pill');
-      pill.textContent = v.isLive ? 'Empirical Live Snapshot Backtest' : 'Simulated Regime Backtest (252d)';
+      pill.textContent = v.isLive ? 'Market data backtest' : 'Simulated backtest (252 days)';
       pill.className = v.isLive
         ? 'rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-800'
         : 'rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700';
 
       document.getElementById('val-insight').innerHTML =
-        `<strong class="text-slate-900">Responsiveness vs. Stability Diagnostic:</strong> Using <strong>${state.horizonMode === 'short' ? 'Short-Horizon' : 'Long-Horizon'}</strong> estimation (${state.useEra ? 'ERA ON' : 'ERA OFF'}, ${state.useVra ? 'VRA ON' : 'VRA OFF'}), the model yields a Bias Statistic of <strong>${v.bias_statistic.toFixed(3)}</strong> (${v.is_unbiased ? 'statistically unbiased within 95% CI' : 'outside 95% CI'}) and Rolling MRAD of <strong>${v.mrad.toFixed(3)}</strong>, with period-to-period Forecast Variability of <strong>${v.forecast_change_pct.toFixed(2)}%</strong> (implying ~${v.induced_turnover_pct.toFixed(1)}% optimizer-induced turnover).`;
+        `The bias statistic of <strong>${v.bias_statistic.toFixed(3)}</strong> is ${v.is_unbiased ? 'within' : 'outside'} the 95% confidence interval. The mean rolling absolute deviation is <strong>${v.mrad.toFixed(3)}</strong> and the average change in the forecast is <strong>${v.forecast_change_pct.toFixed(2)}%</strong>. The eigenfactor adjustment is ${state.useEra ? 'enabled' : 'disabled'} and the volatility regime adjustment is ${state.useVra ? 'enabled' : 'disabled'}.`;
 
       const ctx = document.getElementById('validation-chart').getContext('2d');
       if (validationChart) validationChart.destroy();
@@ -1562,9 +1429,9 @@
           labels: v.series.dates,
           datasets: [
             {
-              label: 'Predicted Volatility (% Ann.)',
+              label: 'Forecast volatility',
               data: v.series.predicted_vol_pct,
-              borderColor: '#0f172a',
+              borderColor: '#257de0',
               backgroundColor: 'rgba(15, 23, 42, 0.08)',
               borderWidth: 2,
               pointRadius: 0,
@@ -1572,10 +1439,10 @@
               fill: false
             },
             {
-              label: 'Realized 21D Volatility (% Ann.)',
+              label: 'Realised volatility (21 days)',
               data: v.series.realized_vol_pct,
-              borderColor: '#e11d48',
-              backgroundColor: 'rgba(225, 29, 72, 0.08)',
+              borderColor: '#f47230',
+              backgroundColor: 'rgba(244, 114, 48, 0.08)',
               borderWidth: 1.8,
               borderDash: [4, 3],
               pointRadius: 0,
@@ -1618,7 +1485,7 @@
           labels: v.series.dates,
           datasets: [
             {
-              label: 'Rolling Bias Statistic',
+              label: 'Rolling bias statistic',
               data: rbSeries,
               borderColor: '#2563eb',
               borderWidth: 2,
@@ -1627,7 +1494,7 @@
               fill: false
             },
             {
-              label: 'Ideal (1.00)',
+              label: 'Expected value (1.00)',
               data: v.series.dates.map(() => 1.00),
               borderColor: '#059669',
               borderWidth: 1.2,
@@ -1635,7 +1502,7 @@
               pointRadius: 0
             },
             {
-              label: 'P95 Band (1.34)',
+              label: '95% reference (1.34)',
               data: v.series.dates.map(() => 1.34),
               borderColor: '#e11d48',
               borderWidth: 1,
@@ -1643,7 +1510,7 @@
               pointRadius: 0
             },
             {
-              label: 'P5 Band (0.66)',
+              label: '5% reference (0.66)',
               data: v.series.dates.map(() => 0.66),
               borderColor: '#d97706',
               borderWidth: 1,
@@ -1698,13 +1565,13 @@
     function renderActiveRiskAndOptimizer(m) {
       const ar = m.activeRisk;
       const pca = m.pca;
-      document.getElementById('active-ccy-pill').textContent = `Numeraire: ${state.currency}`;
+      document.getElementById('active-ccy-pill').textContent = state.currency;
       document.getElementById('ar-te').textContent = `${ar.trackingErrorPct.toFixed(2)}%`;
       document.getElementById('ar-share').textContent = `${ar.activeSharePct.toFixed(1)}%`;
       document.getElementById('ar-ir').textContent = ar.infoRatio.toFixed(2);
       document.getElementById('ar-effn').textContent = pca.herfindahlN.toFixed(2);
       document.getElementById('ar-summary-note').innerHTML =
-        `Benchmark Vol: <strong class="text-slate-900 tabular-nums">${ar.benchmarkVolPct.toFixed(2)}%</strong> · Active Beta: <strong class="text-slate-900 tabular-nums">${ar.activeBeta >= 0 ? '+' : ''}${ar.activeBeta.toFixed(2)}</strong> · Active E[R]: <strong class="text-slate-900 tabular-nums">${ar.activeRetPct >= 0 ? '+' : ''}${ar.activeRetPct.toFixed(2)}%</strong>`;
+        `Benchmark volatility: <strong class="text-slate-900 tabular-nums">${ar.benchmarkVolPct.toFixed(2)}%</strong>. Active beta: <strong class="text-slate-900 tabular-nums">${ar.activeBeta >= 0 ? '+' : ''}${ar.activeBeta.toFixed(2)}</strong>. Expected active return: <strong class="text-slate-900 tabular-nums">${ar.activeRetPct >= 0 ? '+' : ''}${ar.activeRetPct.toFixed(2)}%</strong>.`;
 
       // Shepard (2009) analytical optimization bias: sigma_true / sigma_pred = 1 / (1 - K/T)
       const kAssets = state.positions.length;
@@ -1712,9 +1579,9 @@
       const underPct = ((1 - 1 / shepardRatio) * 100).toFixed(1);
       const shepEl = document.getElementById('shepard-bias-note');
       if (state.useEra) {
-        shepEl.innerHTML = `<span class="text-emerald-700 font-medium">ERA Active:</span> Mitigates Shepard (2009) analytical optimization bias (unadjusted risk under-prediction ≈ ${underPct}% for K=${kAssets}, T=252).`;
+        shepEl.innerHTML = `Optimised portfolios tend to understate risk. The estimated effect without adjustment is ${underPct}% (Shepard, 2009). The eigenfactor adjustment is enabled.`;
       } else {
-        shepEl.innerHTML = `<span class="text-rose-700 font-semibold">Shepard (2009) Bias Warning:</span> With ERA disabled, optimized weights can under-predict true out-of-sample volatility by ~${underPct}% (ratio ${shepardRatio.toFixed(2)}x). Enable ERA in Model Validation.`;
+        shepEl.innerHTML = `Optimised portfolios tend to understate risk. The estimated effect without adjustment is ${underPct}% (Shepard, 2009). The eigenfactor adjustment is disabled.`;
       }
 
       const revertBtn = document.getElementById('opt-revert-btn');
@@ -1734,28 +1601,28 @@
       renderAll();
       const deltaVol = res.optVol - m.portVolAnn;
       document.getElementById('opt-result-bar').innerHTML =
-        `<span><strong class="text-slate-900">${label} Applied:</strong> Ann. Vol <strong class="tabular-nums">${m.portVolAnn.toFixed(2)}% → ${res.optVol.toFixed(2)}%</strong> (<span class="${deltaVol <= 0 ? 'text-emerald-700' : 'text-amber-700'} font-semibold">${deltaVol >= 0 ? '+' : ''}${deltaVol.toFixed(2)}%</span>) · Sharpe <strong class="tabular-nums">${m.sharpe.toFixed(2)} → ${res.optSharpe.toFixed(2)}</strong></span>`;
-      showToast(`Applied ${label} institutional weights.`);
+        `<span><strong class="text-slate-900">${label} weights applied.</strong> Volatility changed from <strong class="tabular-nums">${m.portVolAnn.toFixed(2)}% to ${res.optVol.toFixed(2)}%</strong> (<span class="${deltaVol <= 0 ? 'text-emerald-700' : 'text-amber-700'} font-semibold">${deltaVol >= 0 ? '+' : ''}${deltaVol.toFixed(2)} pp</span>) and the Sharpe ratio from <strong class="tabular-nums">${m.sharpe.toFixed(2)} to ${res.optSharpe.toFixed(2)}</strong>.</span>`;
+      showToast(`${label} weights have been applied.`);
     }
 
     function renderKPIs(m) {
-      const confLabel = `${Math.round(state.confidence * 100)}% · ${state.horizon}D`;
+      const confLabel = `${Math.round(state.confidence * 100)}%, ${state.horizon} day${state.horizon > 1 ? "s" : ""}`;
       document.getElementById('kpi-var-badge').textContent = confLabel;
       document.getElementById('kpi-var-usd').textContent = fmtUsd(m.varUsd);
-      document.getElementById('kpi-var-pct').textContent = `${m.varPct.toFixed(2)}% NAV`;
-      document.getElementById('kpi-mc-var').textContent = `MC: ${fmtUsd(m.mcVarUsd)}`;
+      document.getElementById('kpi-var-pct').textContent = `${m.varPct.toFixed(2)}%`;
+      document.getElementById('kpi-mc-var').textContent = fmtUsd(m.mcVarUsd);
 
       document.getElementById('kpi-cvar-usd').textContent = fmtUsd(m.cvarUsd);
-      document.getElementById('kpi-cvar-pct').textContent = `${m.cvarPct.toFixed(2)}% NAV`;
+      document.getElementById('kpi-cvar-pct').textContent = `${m.cvarPct.toFixed(2)}%`;
       const ratio = m.varUsd > 0 ? (m.cvarUsd / m.varUsd) : 1;
-      document.getElementById('kpi-tail-ratio').textContent = `${ratio.toFixed(2)}x VaR`;
+      document.getElementById('kpi-tail-ratio').textContent = `${ratio.toFixed(2)}x`;
 
       document.getElementById('kpi-vol').textContent = `${m.portVolAnn.toFixed(2)}%`;
-      document.getElementById('kpi-div-benefit').textContent = `-${m.divBenefitPct.toFixed(1)}% risk`;
+      document.getElementById('kpi-div-benefit').textContent = `${m.divBenefitPct.toFixed(1)}%`;
 
       document.getElementById('kpi-sharpe').textContent = m.sharpe.toFixed(2);
-      document.getElementById('kpi-er').textContent = `E[R]: ${m.portRetAnn.toFixed(1)}%`;
-      document.getElementById('kpi-beta').textContent = `Beta: ${m.portBeta.toFixed(2)}`;
+      document.getElementById('kpi-er').textContent = `${m.portRetAnn.toFixed(1)}%`;
+      document.getElementById('kpi-beta').textContent = m.portBeta.toFixed(2);
 
       const util = (m.varPct / state.limits.maxVarPct) * 100;
       document.getElementById('kpi-limit-util').textContent = `${util.toFixed(0)}%`;
@@ -1764,16 +1631,16 @@
       bar.style.width = `${Math.min(100, util)}%`;
       if (util >= 100) {
         bar.className = 'h-full rounded-full bg-rose-600 transition-all';
-        status.className = 'rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700';
-        status.textContent = 'BREACH';
+        status.className = 'font-semibold text-rose-700';
+        status.textContent = 'Breach';
       } else if (util >= 80) {
         bar.className = 'h-full rounded-full bg-amber-500 transition-all';
-        status.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800';
-        status.textContent = 'WARNING';
+        status.className = 'font-semibold text-amber-800';
+        status.textContent = 'Warning';
       } else {
         bar.className = 'h-full rounded-full bg-emerald-500 transition-all';
-        status.className = 'rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700';
-        status.textContent = 'PASS';
+        status.className = 'font-semibold text-emerald-700';
+        status.textContent = 'Within limit';
       }
     }
 
@@ -1791,7 +1658,7 @@
       for (let i = 0; i < bins; i++) {
         const mid = minV + (i + 0.5) * step;
         labels.push(`${mid >= 0 ? '+' : ''}${mid.toFixed(1)}M`);
-        bgColors.push(mid <= varCutoff ? 'rgba(225, 29, 72, 0.85)' : 'rgba(15, 23, 42, 0.78)');
+        bgColors.push(mid <= varCutoff ? '#dc3c3d' : '#257de0');
       }
       for (let i = 0; i < pnls.length; i++) {
         const idx = Math.min(bins - 1, Math.max(0, Math.floor((pnls[i] - minV) / step)));
@@ -1799,7 +1666,7 @@
       }
 
       document.getElementById('mc-summary-note').textContent =
-        `MC VaR: -${fmtUsd(m.mcVarUsd)} | MC CVaR: -${fmtUsd(m.mcCvarUsd)}`;
+        `VaR ${fmtUsd(m.mcVarUsd)}, expected shortfall ${fmtUsd(m.mcCvarUsd)}`;
 
       const ctx = document.getElementById('mc-chart').getContext('2d');
       if (mcChart) mcChart.destroy();
@@ -1808,7 +1675,7 @@
         data: {
           labels,
           datasets: [{
-            label: 'Simulated Paths',
+            label: 'Simulated paths',
             data: counts,
             backgroundColor: bgColors,
             borderRadius: 2,
@@ -1823,7 +1690,7 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                title: items => `P&L Bucket: ${items[0].label}`,
+                title: items => `Profit and loss: ${items[0].label}`,
                 label: item => `${item.raw} paths (${((item.raw / state.mcPaths) * 100).toFixed(1)}%)`
               }
             }
@@ -1850,7 +1717,7 @@
 
       const topClass = classes.reduce((best, c) => (m.classMap[c].riskShare > m.classMap[best].riskShare ? c : best), classes[0]);
       document.getElementById('concentration-callout').innerHTML =
-        `<strong class="text-slate-900">${topClass}</strong> accounts for <strong class="text-slate-900">${m.classMap[topClass].weight.toFixed(1)}%</strong> of capital but drives <strong class="text-rose-600">${m.classMap[topClass].riskShare.toFixed(1)}%</strong> of total portfolio VaR.`;
+        `<strong class="text-slate-900">${topClass}</strong> accounts for <strong class="text-slate-900">${m.classMap[topClass].weight.toFixed(1)}%</strong> of capital and <strong class="text-slate-900">${m.classMap[topClass].riskShare.toFixed(1)}%</strong> of total portfolio VaR.`;
 
       const ctx = document.getElementById('attribution-chart').getContext('2d');
       if (attrChart) attrChart.destroy();
@@ -1859,8 +1726,8 @@
         data: {
           labels: classes,
           datasets: [
-            { label: 'Capital Weight (%)', data: weights, backgroundColor: '#94a3b8', borderRadius: 4 },
-            { label: 'Risk Contribution (%)', data: risks, backgroundColor: '#0f172a', borderRadius: 4 }
+            { label: 'Capital weight (%)', data: weights, backgroundColor: '#aab4c3', borderRadius: 4 },
+            { label: 'Share of VaR (%)', data: risks, backgroundColor: '#257de0', borderRadius: 4 }
           ]
         },
         options: {
@@ -1909,7 +1776,7 @@
             <td class="px-3 py-2.5 text-right">
               <div class="flex items-center justify-end gap-2">
                 <div class="hidden sm:block h-1.5 w-14 overflow-hidden rounded-full bg-slate-100">
-                  <div class="h-full rounded-full ${p.riskSharePct > state.limits.maxSingleRiskShare ? 'bg-rose-500' : 'bg-slate-800'}" style="width:${riskBarW}%"></div>
+                  <div class="h-full rounded-full ${p.riskSharePct > state.limits.maxSingleRiskShare ? 'bg-rose-500' : 'bg-blue-600'}" style="width:${riskBarW}%"></div>
                 </div>
                 <span class="tabular-nums font-semibold ${p.riskSharePct < 0 ? 'text-emerald-700' : 'text-slate-900'}">${p.riskSharePct.toFixed(1)}%</span>
               </div>
@@ -1925,7 +1792,7 @@
 
       document.getElementById('holdings-tfoot').innerHTML = `
         <tr>
-          <td class="px-4 py-2.5" colspan="2">Total Portfolio (${m.positionMetrics.length} Positions)</td>
+          <td class="px-4 py-2.5" colspan="2">Total (${m.positionMetrics.length} positions)</td>
           <td class="px-3 py-2.5 text-right tabular-nums">${m.rawWeightSum.toFixed(1)}%</td>
           <td class="px-3 py-2.5 text-right tabular-nums">${fmtUsd(state.nav)}</td>
           <td class="px-3 py-2.5 text-right tabular-nums">${m.portVolAnn.toFixed(2)}%</td>
@@ -1948,15 +1815,15 @@
       tbody.querySelectorAll('button[data-remove-idx]').forEach(btn => {
         btn.addEventListener('click', e => {
           if (state.positions.length <= 2) {
-            showToast('Portfolio requires at least 2 positions.');
+            showToast('A portfolio must contain at least two positions.');
             return;
           }
           const i = Number(e.currentTarget.getAttribute('data-remove-idx'));
           state.positions.splice(i, 1);
           state.customCorrMatrix = null;
-          setDataSourceBadge('Stylized Priors (Custom)', false);
+          setDataSourceBadge('Assumed correlations', false);
           renderAll();
-          showToast('Position removed and risk recalculated.');
+          showToast('The position has been removed.');
         });
       });
 
@@ -1974,7 +1841,7 @@
       document.getElementById('custom-shock-nav').textContent = fmtUsd(state.nav + m.customPnl);
 
       // Bar chart of all scenarios + custom
-      const labels = [...m.scenarioResults.map(s => s.name.replace('2008 ', '08 ').replace('2020 ', '20 ').replace('2022 ', '22 ')), 'Custom Macro Shock'];
+      const labels = [...m.scenarioResults.map(s => s.name), 'Custom scenario'];
       const vals = [...m.scenarioResults.map(s => Number(s.totalPct.toFixed(2))), Number(((m.customPnl / state.nav) * 100).toFixed(2))];
       const colors = vals.map((v, i) => i === vals.length - 1 ? '#2563eb' : (v < 0 ? '#e11d48' : '#059669'));
 
@@ -1985,7 +1852,7 @@
         data: {
           labels,
           datasets: [{
-            label: 'Portfolio Return Impact (%)',
+            label: 'Portfolio impact (%)',
             data: vals,
             backgroundColor: colors,
             borderRadius: 4
@@ -2018,13 +1885,13 @@
       cardsEl.innerHTML = m.scenarioResults.map(sc => {
         const active = sc.id === state.selectedScenarioId;
         return `
-          <button type="button" data-sc-id="${sc.id}" class="text-left rounded-xl border p-3.5 transition-all ${active ? 'border-slate-900 bg-slate-900 text-white shadow-md' : 'border-slate-200 bg-white hover:border-slate-400'}">
+          <button type="button" data-sc-id="${sc.id}" class="flex flex-col items-stretch justify-start text-left rounded-xl border p-3.5 ${active ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white hover:border-slate-400'}">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold">${sc.name}</span>
-              <span class="rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${active ? 'bg-rose-500 text-white' : 'bg-rose-50 text-rose-700'}">${sc.totalPct.toFixed(1)}%</span>
+              <span class="rounded-md px-2 py-0.5 text-xs font-bold tabular-nums bg-rose-50 text-rose-700">${sc.totalPct.toFixed(1)}%</span>
             </div>
-            <p class="mt-1.5 text-[11px] leading-snug ${active ? 'text-slate-300' : 'text-slate-500'}">${sc.desc}</p>
-            <div class="mt-2 text-xs font-semibold tabular-nums ${active ? 'text-emerald-400' : 'text-slate-700'}">P&amp;L: ${fmtUsd(sc.totalPnl)}</div>
+            <p class="mt-1.5 text-[11px] leading-snug text-slate-500">${sc.desc}</p>
+            <div class="mt-2 text-xs font-semibold tabular-nums text-slate-700">${fmtUsd(sc.totalPnl)}</div>
           </button>
         `;
       }).join('');
@@ -2038,13 +1905,13 @@
 
       // Selected scenario breakdown table
       const sel = m.scenarioResults.find(s => s.id === state.selectedScenarioId) || m.scenarioResults[0];
-      document.getElementById('selected-scenario-title').textContent = `${sel.name} — Position Breakdown`;
+      document.getElementById('selected-scenario-title').textContent = `${sel.name}: impact by position`;
       document.getElementById('selected-scenario-desc').textContent = sel.desc;
-      document.getElementById('selected-scenario-total').textContent = `Total Impact: ${fmtUsd(sel.totalPnl)} (${sel.totalPct.toFixed(2)}%)`;
+      document.getElementById('selected-scenario-total').textContent = `${fmtUsd(sel.totalPnl)} (${sel.totalPct.toFixed(2)}%)`;
 
       document.getElementById('stress-tbody').innerHTML = sel.rows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="px-4 py-2 font-medium text-slate-900">${r.ticker} <span class="text-slate-400 font-normal">· ${r.name}</span></td>
+          <td class="px-4 py-2 font-medium text-slate-900">${r.ticker} <span class="text-slate-500 font-normal">${r.name}</span></td>
           <td class="px-3 py-2 text-slate-600">${r.assetClass}</td>
           <td class="px-3 py-2 text-right tabular-nums text-slate-700">${fmtUsd(r.notional)}</td>
           <td class="px-3 py-2 text-right tabular-nums font-medium ${r.appliedShock < 0 ? 'text-rose-600' : 'text-emerald-600'}">${r.appliedShock >= 0 ? '+' : ''}${(r.appliedShock * 100).toFixed(1)}%</td>
@@ -2087,18 +1954,18 @@
           const j = Number(e.target.getAttribute('data-cj'));
           const rho = R[i][j];
           const p1 = pos[i], p2 = pos[j];
-          const interp = i === j ? 'Self-correlation (1.00).'
-            : rho < 0 ? 'Negative correlation — active tail-risk diversifier.'
-            : rho < 0.35 ? 'Low correlation — constructive diversification benefit.'
-            : 'High co-movement — compounds drawdown during risk-off regimes.';
+          const interp = i === j ? 'The correlation of a position with itself is always 1.00.'
+            : rho < 0 ? 'The positions have tended to move in opposite directions.'
+            : rho < 0.35 ? 'The low correlation provides a diversification benefit.'
+            : 'The positions have tended to move together, which limits diversification.';
           document.getElementById('corr-inspector').innerHTML =
-            `<strong>${p1.ticker}</strong> (${p1.assetClass}) vs. <strong>${p2.ticker}</strong> (${p2.assetClass}): <strong class="tabular-nums">ρ = ${rho.toFixed(2)}</strong> — ${interp}`;
+            `<strong>${p1.ticker}</strong> (${p1.assetClass}) and <strong>${p2.ticker}</strong> (${p2.assetClass}): <strong class="tabular-nums">${rho.toFixed(2)}</strong>. ${interp}`;
         });
       });
 
       // Factor cards
       document.getElementById('factor-beta').textContent = m.portBeta.toFixed(2);
-      document.getElementById('factor-duration').textContent = `${m.portDuration.toFixed(2)} yrs`;
+      document.getElementById('factor-duration').textContent = `${m.portDuration.toFixed(2)} years`;
       document.getElementById('factor-dv01').textContent = `${m.dv01K >= 0 ? '+' : '-'}$${Math.abs(m.dv01K).toFixed(1)}k`;
 
       // Scatter chart
@@ -2123,7 +1990,7 @@
       // Add aggregate portfolio diamond marker
       const datasets = Object.values(datasetsMap);
       datasets.push({
-        label: 'Aggregate Portfolio',
+        label: 'Portfolio',
         data: [{ x: Number(m.portVolAnn.toFixed(2)), y: Number(m.portRetAnn.toFixed(2)), r: 9, ticker: 'PORTFOLIO', weight: 100 }],
         backgroundColor: '#e11d48',
         borderColor: '#ffffff',
@@ -2144,23 +2011,23 @@
               callbacks: {
                 label: item => {
                   const d = item.raw;
-                  return `${d.ticker}: Vol ${d.x.toFixed(1)}%, E[R] ${d.y.toFixed(1)}% (Wt: ${d.weight.toFixed(1)}%)`;
+                  return `${d.ticker}: volatility ${d.x.toFixed(1)}%, expected return ${d.y.toFixed(1)}%, weight ${d.weight.toFixed(1)}%`;
                 }
               }
             }
           },
           scales: {
-            x: { title: { display: true, text: 'Annualized Volatility (%)', font: { size: 10 } }, grid: { color: '#f1f5f9' } },
-            y: { title: { display: true, text: 'Expected Return (%)', font: { size: 10 } }, grid: { color: '#f1f5f9' } }
+            x: { title: { display: true, text: 'Annualised volatility (%)', font: { size: 10 } }, grid: { color: '#f1f5f9' } },
+            y: { title: { display: true, text: 'Expected return (%)', font: { size: 10 } }, grid: { color: '#f1f5f9' } }
           }
         }
       });
 
       // PCA Eigenfactor Scree Chart
       const pca = m.pca;
-      document.getElementById('pca-sys-badge').textContent = `Top-3 Systematic: ${pca.sysSharePct.toFixed(1)}%`;
-      document.getElementById('pca-spec-badge').textContent = `Residual Specific: ${pca.specSharePct.toFixed(1)}%`;
-      document.getElementById('pca-enb-badge').textContent = `Effective Bets (ENB): ${pca.enb.toFixed(2)}`;
+      document.getElementById('pca-sys-badge').textContent = `First three components: ${pca.sysSharePct.toFixed(1)}%`;
+      document.getElementById('pca-spec-badge').textContent = `Residual: ${pca.specSharePct.toFixed(1)}%`;
+      document.getElementById('pca-enb-badge').textContent = `Effective independent bets: ${pca.enb.toFixed(2)}`;
 
       const pCtx = document.getElementById('pca-scree-chart').getContext('2d');
       if (pcaScreeChart) pcaScreeChart.destroy();
@@ -2171,15 +2038,15 @@
           datasets: [
             {
               type: 'bar',
-              label: 'Variance Explained (%)',
+              label: 'Variance explained (%)',
               data: pca.varExpPct.map(v => Number(v.toFixed(2))),
-              backgroundColor: pca.varExpPct.map((_, i) => i < 3 ? '#1e3a8a' : '#cbd5e1'),
+              backgroundColor: pca.varExpPct.map((_, i) => i < 3 ? '#257de0' : '#cbd5e1'),
               borderRadius: 4,
               yAxisID: 'y'
             },
             {
               type: 'line',
-              label: 'Cumulative Variance (%)',
+              label: 'Cumulative variance (%)',
               data: pca.cumVarPct.map(v => Number(v.toFixed(2))),
               borderColor: '#e11d48',
               borderWidth: 2,
@@ -2212,22 +2079,22 @@
 
       const checks = [
         {
-          label: `Horizon VaR Limit (≤ ${state.limits.maxVarPct.toFixed(1)}% NAV)`,
+          label: `VaR (limit ${state.limits.maxVarPct.toFixed(1)}% of NAV)`,
           actual: `${m.varPct.toFixed(2)}%`,
           pass: m.varPct <= state.limits.maxVarPct
         },
         {
-          label: `Single-Position Risk Share (≤ ${state.limits.maxSingleRiskShare}%)`,
+          label: `Largest position share of risk (limit ${state.limits.maxSingleRiskShare}%)`,
           actual: `${m.maxSinglePos.ticker}: ${m.maxSinglePos.riskSharePct.toFixed(1)}%`,
           pass: m.maxSinglePos.riskSharePct <= state.limits.maxSingleRiskShare
         },
         {
-          label: `Portfolio Equity Beta (≤ ${state.limits.maxBeta.toFixed(2)})`,
+          label: `Portfolio beta (limit ${state.limits.maxBeta.toFixed(2)})`,
           actual: m.portBeta.toFixed(2),
           pass: m.portBeta <= state.limits.maxBeta
         },
         {
-          label: `2008 GFC Stress Drawdown (≤ ${state.limits.maxGfcDrawdown}%)`,
+          label: `Loss in the 2008 scenario (limit ${state.limits.maxGfcDrawdown}%)`,
           actual: `${m.gfcDrawdownPct.toFixed(1)}%`,
           pass: m.gfcDrawdownPct <= state.limits.maxGfcDrawdown
         }
@@ -2239,7 +2106,7 @@
             <div class="font-semibold text-slate-800">${c.label}</div>
             <div class="text-[11px] text-slate-500">Observed: <strong class="text-slate-900 tabular-nums">${c.actual}</strong></div>
           </div>
-          <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold ${c.pass ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${c.pass ? 'PASS' : 'BREACH'}</span>
+          <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold ${c.pass ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${c.pass ? 'Within limit' : 'Breach'}</span>
         </div>
       `).join('');
 
@@ -2249,15 +2116,15 @@
 
       const memoHTML = `
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-          <span class="font-bold text-slate-900 uppercase tracking-wide text-[11px]">Risk Committee Executive Brief</span>
-          <span class="text-[11px] text-slate-500">Status: <strong class="${breaches.length ? 'text-rose-600' : 'text-emerald-700'}">${breaches.length ? `${breaches.length} Limit Breach(es)` : 'All Policy Limits Compliant'}</strong></span>
+          <span class="font-semibold text-slate-900">Risk committee report</span>
+          <span class="text-[11px] text-slate-500">Status: <strong class="${breaches.length ? 'text-rose-600' : 'text-emerald-700'}">${breaches.length ? `${breaches.length} of ${checks.length} limits exceeded` : 'All limits met'}</strong></span>
         </div>
-        <p><strong>1. Portfolio Risk Posture:</strong> Across <strong>${m.positionMetrics.length} positions</strong> totaling <strong>${fmtUsd(state.nav)}</strong>, the portfolio exhibits an annualized volatility of <strong>${m.portVolAnn.toFixed(2)}%</strong> and a Sharpe Ratio of <strong>${m.sharpe.toFixed(2)}</strong>. At the ${confPct}% confidence level over a ${state.horizon}-day horizon, Parametric VaR stands at <strong>${fmtUsd(m.varUsd)} (${m.varPct.toFixed(2)}% of NAV)</strong>, with Expected Shortfall (CVaR) at <strong>${fmtUsd(m.cvarUsd)} (${m.cvarPct.toFixed(2)}% of NAV)</strong>. Cross-asset diversification reduces standalone VaR by <strong>${m.divBenefitPct.toFixed(1)}%</strong>.</p>
-        <p><strong>2. Concentration &amp; Factor Exposure:</strong> Euler decomposition identifies <strong>${m.maxSinglePos.ticker} (${m.maxSinglePos.name})</strong> as the largest marginal risk driver at <strong>${m.maxSinglePos.riskSharePct.toFixed(1)}%</strong> of total portfolio VaR (vs. ${m.maxSinglePos.normWeight.toFixed(1)}% capital weight). Aggregate market beta is <strong>${m.portBeta.toFixed(2)}</strong> with effective duration of <strong>${m.portDuration.toFixed(2)} years</strong> (DV01: ${m.dv01K >= 0 ? '+' : '-'}$${Math.abs(m.dv01K).toFixed(1)}k per +1bp).</p>
-        <p><strong>3. Tail Stress Vulnerability:</strong> The most severe historical drawdown occurs under the <strong>${worstSc.name}</strong> scenario, projecting a <strong>${fmtUsd(worstSc.totalPnl)} (${worstSc.totalPct.toFixed(1)}%)</strong> impact. Under the active custom macro shock, projected P&amp;L is <strong>${m.customPnl >= 0 ? '+' : ''}${fmtUsd(m.customPnl)}</strong>.</p>
-        <p><strong>4. Actionable Governance Recommendation:</strong> ${breaches.length === 0
-          ? 'Portfolio operates cleanly within all board-approved risk limits. Maintain current hedge ratios and review quarterly correlation stability.'
-          : `Immediate remediation advised for: <strong>${breaches.map(b => b.label).join('; ')}</strong>. Consider trimming ${m.maxSinglePos.ticker} by 3–5% and reallocating toward low-correlation sovereign duration or short-term Treasury liquidity.`}</p>
+        <p><strong>1. Portfolio risk.</strong> The portfolio holds ${m.positionMetrics.length} positions with a total value of ${fmtUsd(state.nav)}. Annualised volatility is ${m.portVolAnn.toFixed(2)}% and the Sharpe ratio is ${m.sharpe.toFixed(2)}. At the ${confPct}% confidence level over ${state.horizon} trading day${state.horizon > 1 ? 's' : ''}, parametric VaR is ${fmtUsd(m.varUsd)} (${m.varPct.toFixed(2)}% of NAV) and expected shortfall is ${fmtUsd(m.cvarUsd)} (${m.cvarPct.toFixed(2)}% of NAV). Diversification reduces the sum of standalone VaR by ${m.divBenefitPct.toFixed(1)}%.</p>
+        <p><strong>2. Concentration and factor exposure.</strong> ${m.maxSinglePos.ticker} (${m.maxSinglePos.name}) is the largest contributor to risk, with ${m.maxSinglePos.riskSharePct.toFixed(1)}% of portfolio VaR and ${m.maxSinglePos.normWeight.toFixed(1)}% of capital. Portfolio beta is ${m.portBeta.toFixed(2)} and effective duration is ${m.portDuration.toFixed(2)} years.</p>
+        <p><strong>3. Stress testing.</strong> The largest loss occurs in the ${worstSc.name} scenario, with an impact of ${fmtUsd(worstSc.totalPnl)} (${worstSc.totalPct.toFixed(1)}% of NAV). The impact of the custom scenario is ${fmtUsd(m.customPnl)}.</p>
+        <p><strong>4. Risk limits.</strong> ${breaches.length === 0
+          ? 'The portfolio is within all risk limits.'
+          : `The following limits have been exceeded: ${breaches.map(b => b.label).join('; ')}. A review of the relevant exposures is required.`}</p>
       `;
       document.getElementById('exec-memo-body').innerHTML = memoHTML;
     }
@@ -2265,6 +2132,14 @@
     // =========================================================================
     // 5. EVENT HANDLERS & INTERACTIVITY
     // =========================================================================
+    const HEADINGS = { overview: 'Value at risk, risk allocation and optimisation.', stress: 'Impact of historical and user-defined scenarios.', correlation: 'Correlation, factor exposure and principal components.', validation: 'Accuracy and stability of the volatility forecast.', governance: 'Compliance with risk limits and committee reporting.', methodology: 'Methods, assumptions and limitations.' };
+    function setHeading(tab) {
+      document.getElementById('page-title').textContent = document.querySelector(`[data-tab="${tab}"]`).textContent;
+      document.getElementById('page-sub').textContent = HEADINGS[tab];
+      document.querySelector('.controls').hidden = tab === 'methodology';
+    }
+    setHeading('overview');
+
     // Tab switching
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2272,10 +2147,9 @@
         state.activeTab = target;
         document.querySelectorAll('.tab-btn').forEach(b => {
           b.classList.remove('active');
-          b.classList.add('text-slate-600');
         });
         btn.classList.add('active');
-        btn.classList.remove('text-slate-600');
+        setHeading(target);
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(`tab-${target}`).classList.remove('hidden');
         // Re-render charts that may have initialized while hidden
@@ -2294,10 +2168,11 @@
       state.customCorrMatrix = null;
       state.liveValidation = null;
       state.liveVraMultiplier = null;
-      setDataSourceBadge('Stylized Priors', false);
+      setDataSourceBadge('Illustrative assumptions', false);
       document.getElementById('nav-input').value = state.nav;
       renderAll();
-      showToast(`Loaded ${e.target.options[e.target.selectedIndex].text}`);
+      if (key === 'global_multi') loadLatestSnapshot(); // this portfolio has market data
+      showToast(`${e.target.options[e.target.selectedIndex].text} portfolio loaded.`);
     });
 
     // Global params
@@ -2319,7 +2194,7 @@
     });
     document.getElementById('rerun-mc-btn').addEventListener('click', () => {
       renderAll();
-      showToast(`Simulated ${state.mcPaths.toLocaleString()} correlated paths.`);
+      showToast(`${state.mcPaths.toLocaleString()} paths have been simulated.`);
     });
 
     // Normalize weights
@@ -2330,7 +2205,7 @@
         p.weight = Number(((p.weight / sum) * 100).toFixed(2));
       });
       renderAll();
-      showToast('Weights normalized to 100%.');
+      showToast('Weights have been normalised to 100%.');
     }
     document.getElementById('normalize-btn').addEventListener('click', normalizeWeights);
     document.getElementById('normalize-banner-btn').addEventListener('click', normalizeWeights);
@@ -2347,7 +2222,7 @@
     document.getElementById('add-position-form').addEventListener('submit', e => {
       e.preventDefault();
       state.customCorrMatrix = null;
-      setDataSourceBadge('Stylized Priors (Custom)', false);
+      setDataSourceBadge('Assumed correlations', false);
       state.positions.push({
         id: 'p_' + Date.now(),
         ticker: document.getElementById('new-ticker').value.trim().toUpperCase(),
@@ -2362,7 +2237,7 @@
       toggleModal(false);
       e.target.reset();
       renderAll();
-      showToast('Position added to mandate.');
+      showToast('The position has been added.');
     });
 
     // Custom shock sliders
@@ -2399,7 +2274,7 @@
     document.getElementById('copy-memo-btn').addEventListener('click', () => {
       const text = document.getElementById('exec-memo-body').innerText;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Executive Risk Memo copied to clipboard.'))
+        navigator.clipboard.writeText(text).then(() => showToast('The report has been copied.'))
           .catch(() => fallbackCopy(text));
       } else {
         fallbackCopy(text);
@@ -2410,7 +2285,7 @@
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); showToast('Executive Risk Memo copied to clipboard.'); } catch (_) {}
+      try { document.execCommand('copy'); showToast('The report has been copied.'); } catch (_) {}
       document.body.removeChild(ta);
     }
 
@@ -2445,7 +2320,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Risk report exported as JSON.');
+      showToast('The report has been exported.');
     });
 
     // CSV Upload (ticker,name,asset_class,weight,vol,ret,beta,duration)
@@ -2455,7 +2330,7 @@
       const reader = new FileReader();
       reader.onload = ev => {
         const lines = ev.target.result.trim().split(/\r?\n/);
-        if (lines.length < 2) { showToast('CSV must include header + at least 2 rows.'); return; }
+        if (lines.length < 2) { showToast('The file must contain a header and at least two positions.'); return; }
         const parsed = [];
         for (let i = 1; i < lines.length; i++) {
           const cols = lines[i].split(',').map(s => s.trim());
@@ -2478,11 +2353,12 @@
           state.customCorrMatrix = null;
           state.liveValidation = null;
           state.liveVraMultiplier = null;
-          setDataSourceBadge('Your CSV (assumed correlations)', false);
+          document.getElementById('preset-select').value = 'custom';
+          setDataSourceBadge('Assumed correlations', false);
           renderAll();
-          showToast(`Imported ${parsed.length} positions from CSV.`);
+          showToast(`${parsed.length} positions have been imported.`);
         } else {
-          showToast('Could not parse valid positions from CSV.');
+          showToast('The file does not contain valid positions.');
         }
       };
       reader.readAsText(file);
@@ -2494,9 +2370,7 @@
       const el = document.getElementById('data-source-badge');
       if (!el) return;
       el.textContent = label;
-      el.className = isLive
-        ? 'rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200'
-        : 'rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200';
+      el.className = isLive ? 'chip' : 'chip old';
     }
 
     // Snapshot from python -m src.market_data. Returns false if it cannot be used.
@@ -2530,7 +2404,7 @@
         state.useEra = snap.era_enabled;
         document.getElementById('val-era-toggle').checked = state.useEra;
       }
-      setDataSourceBadge('Market data' + (snap.as_of_date ? ' to ' + snap.as_of_date : ''), true);
+      setDataSourceBadge(snap.as_of_date ? 'Data as of ' + new Date(snap.as_of_date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'Market data', true);
       renderAll();
       return true;
     }
@@ -2540,9 +2414,9 @@
       if (!file) return;
       try {
         const ok = applySnapshot(JSON.parse(await file.text()));
-        showToast(ok ? `Loaded snapshot (${state.positions.length} positions).` : 'Snapshot JSON must include at least 2 positions.');
+        showToast(ok ? `The snapshot has been loaded with ${state.positions.length} positions.` : 'The snapshot must contain at least two positions.');
       } catch (err) {
-        showToast('Invalid snapshot JSON format.');
+        showToast('The snapshot file could not be read.');
       }
       e.target.value = '';
     });
@@ -2562,32 +2436,32 @@
       state.horizonMode = e.target.value;
       state.liveValidation = null;
       renderAll();
-      showToast(`Switched to ${state.horizonMode === 'short' ? 'Short-Horizon' : 'Long-Horizon'} model.`);
+      showToast(`The ${state.horizonMode} estimation horizon has been applied.`);
     });
     document.getElementById('val-era-toggle').addEventListener('change', e => {
       state.useEra = e.target.checked;
       state.liveValidation = null;
       renderAll();
-      showToast(`Eigenfactor Risk Adjustment (ERA) ${state.useEra ? 'enabled' : 'disabled'}.`);
+      showToast(`The eigenfactor adjustment has been ${state.useEra ? 'enabled' : 'disabled'}.`);
     });
     document.getElementById('val-vra-toggle').addEventListener('change', e => {
       state.useVra = e.target.checked;
       state.liveValidation = null;
       renderAll();
-      showToast(`Volatility Regime Adjustment (VRA) ${state.useVra ? 'enabled' : 'disabled'}.`);
+      showToast(`The volatility regime adjustment has been ${state.useVra ? 'enabled' : 'disabled'}.`);
     });
 
     // Numeraire Currency Selector (Axioma V4 §9.2)
     document.getElementById('currency-select').addEventListener('change', e => {
       state.currency = e.target.value;
       renderAll();
-      showToast(`Switched reporting numeraire to ${state.currency} (FX variance adjusted).`);
+      showToast(`Results are now reported in ${state.currency}.`);
     });
 
-    // 1-Click Institutional Portfolio Optimizer Buttons
-    document.getElementById('opt-minvar-btn').addEventListener('click', () => applyOptimizerObjective('min_variance', 'Min-Variance'));
-    document.getElementById('opt-sharpe-btn').addEventListener('click', () => applyOptimizerObjective('max_sharpe', 'Max Sharpe'));
-    document.getElementById('opt-erc-btn').addEventListener('click', () => applyOptimizerObjective('risk_parity', 'Risk Parity (ERC)'));
+    // Portfolio optimisation Buttons
+    document.getElementById('opt-minvar-btn').addEventListener('click', () => applyOptimizerObjective('min_variance', 'Minimum-variance'));
+    document.getElementById('opt-sharpe-btn').addEventListener('click', () => applyOptimizerObjective('max_sharpe', 'Maximum Sharpe ratio'));
+    document.getElementById('opt-erc-btn').addEventListener('click', () => applyOptimizerObjective('risk_parity', 'Risk parity'));
     document.getElementById('opt-revert-btn').addEventListener('click', () => {
       if (!state.preOptWeights) return;
       state.positions.forEach((p, i) => {
@@ -2595,9 +2469,9 @@
       });
       state.preOptWeights = null;
       document.getElementById('opt-result-bar').innerHTML =
-        '<span>Reverted to prior portfolio weights. Select an optimization objective above to compare institutional allocations.</span>';
+        '<span>The previous weights have been restored.</span>';
       renderAll();
-      showToast('Reverted to pre-optimization portfolio weights.');
+      showToast('The previous weights have been restored.');
     });
 
     // Initialize

@@ -1,14 +1,7 @@
-"""
-AegisRisk — Enterprise Portfolio Risk Analytics Engine (v3.0)
-=============================================================
-Vectorized multi-asset quantitative risk engine implementing:
-  - Parametric Variance-Covariance VaR & Expected Shortfall (CVaR)
-  - Historical Simulation VaR, CVaR, Max Drawdown & Sortino Ratio
-  - Cholesky-Correlated Monte Carlo VaR & CVaR Simulation
-  - Euler Marginal & Component VaR Decomposition (strict 100% additivity)
-  - Historical & Custom Factor Stress Testing (Equity, Rate Duration, Credit Spread)
-  - Model Validation Backtesting: Bias Statistic + 95% CI, Rolling MRAD,
-    Model-Predicted Beta (w^T Q m / m^T Q m), Forecast Variability (FC) & Induced Turnover (6*FC)
+"""Portfolio risk engine.
+
+Covers parametric, historical and Monte Carlo VaR and expected shortfall, component VaR, stress
+testing, active risk, optimisation, principal components and validation of the volatility forecast.
 """
 
 from __future__ import annotations

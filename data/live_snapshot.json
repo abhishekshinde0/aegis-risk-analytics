@@ -1,7 +1,7 @@
 {
-  "source": "Yahoo Finance (Live \u00b7 SHORT Horizon)",
+  "source": "Yahoo Finance (short horizon)",
   "as_of_date": "2026-12-28",
-  "generated_at": "2026-12-29T18:50:42.309992+00:00",
+  "generated_at": "2026-12-29T21:25:25.068846+00:00",
   "observations": 499,
   "horizon_mode": "short",
   "shrinkage_alpha": 0.15,
@@ -20,7 +20,7 @@
       "name": "US Large Cap Equity (S&P 500)",
       "assetClass": "Equity",
       "weight": 26.0,
-      "vol": 19.137,
+      "vol": 19.136,
       "ret": 14.036,
       "beta": 1.0,
       "duration": 0.0
@@ -76,7 +76,7 @@
       "assetClass": "Credit",
       "weight": 7.0,
       "vol": 4.265,
-      "ret": 4.416,
+      "ret": 4.415,
       "beta": 0.213,
       "duration": 3.8
     },
@@ -94,7 +94,7 @@
     {
       "id": "live_7",
       "ticker": "VNQ",
-      "name": "US & Global REITs",
+      "name": "US Real Estate Investment Trusts",
       "assetClass": "Real Estate",
       "weight": 5.0,
       "vol": 16.617,
@@ -168,7 +168,7 @@
       0.6246,
       0.2418,
       0.4162,
-      0.3034
+      0.3033
     ],
     [
       0.6016,
@@ -179,7 +179,7 @@
       1.0,
       0.3189,
       0.5174,
-      0.2552
+      0.2551
     ],
     [
       0.2883,
@@ -208,8 +208,8 @@
       0.1529,
       0.1671,
       0.3742,
-      0.3034,
-      0.2552,
+      0.3033,
+      0.2551,
       0.1773,
       0.1906,
       1.0
